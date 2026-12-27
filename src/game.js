@@ -38,12 +38,13 @@ const farGlow=lit(farH,(x,b)=>{for(const[cx,s,k]of[[70,1,0],[118,.8,1],[260,1.1,
 const nearGlow=lit(nearH,(x,b)=>{for(let i=0;i<11;i++){const cx=Math.round((i+.2+rnd()*.6)*L/11),h=40+rnd()*26|0,y=Math.round(130-10-wave(cx,[[7,4,1],[3,9,0]]))+3;pine(b,cx,y,h,'#56759f','#48648d',1);
     for(let k=0;k<7;k++){const t=.25+k/7*.7,a=cx+Math.sin(k*2.1+i)*t*h*.27;wrapDraw(a,9,q=>R(x,LIT[(k+i)%5],q,y-h+t*h,2,2))}wrapDraw(cx,9,q=>{R(x,'#ffe88a',q-2,y-h-3,5,2);R(x,'#ffe88a',q-1,y-h-5,3,6)})}});
 const RAW=[{f:.05,i:clouds(5,'#8fb0e0','#7a9ad0',.8),up:235},{f:.12,i:mountains()},{f:.3,i:farH,glow:farGlow},{f:.55,i:nearH,glow:nearGlow}];
-const SKY={school:[['#0b1c3a','#10304f','#1a4868','#2a667f','#478a95','#82b6ae'],'#143c5c',.5,['#ffd86b','#58e8b0']],first:[['#0c1a47','#14285f','#1d3a7c','#2a5297','#3f72b0','#6a9cc8'],'#1b3f86',.5,['#4fe8b0','#58c8ff']],chimney:[['#1c1146','#33195c','#552468','#803470','#ad4c74','#dc7d7c'],'#4a1c5e',.5,['#ff86c8','#62e6c0']],aurora:[['#070820','#0c1033','#131a4a','#1a2a62','#21407a','#2c6088'],'#0f1a4a',.62,['#46f0a0','#a47bff']]};
+const SKY={school:[['#2c2260','#4a2f7c','#74419a','#a85aa8','#c06aa4','#e293b4'],'',0,[]],first:[['#0c1a47','#14285f','#1d3a7c','#2a5297','#3f72b0','#6a9cc8'],'#1b3f86',.5,['#4fe8b0','#58c8ff']],chimney:[['#2c1022','#43192f','#43192f'],'',0,[]],aurora:[['#040a1c','#06142e','#082244','#0b345a','#104c70','#1a6c84'],'',0,['#46f0a0','#b06bff','#38e0d0']]};
 const stars=Array.from({length:46},()=>({x:rnd()*L,y:rnd()*.62,b:rnd()<.16,p:rnd()*6}));
 const flakes=Array.from({length:46},()=>({x:Math.random()*900,y:Math.random()*600,z:.5+Math.random()}));
-let W,H,S,OY,PX,sky,layers,curtain,cssK=1,lev=LEVELS[0];
-function theme(){const[col,tc,ta,au]=SKY[lev.sky];
-  layers=RAW.map(r=>{const[n,x]=mk(L,r.i.height);x.drawImage(r.i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=ta;x.fillStyle=tc;x.fillRect(0,0,L,400);x.globalCompositeOperation='source-over';x.globalAlpha=1;if(r.glow)x.drawImage(r.glow,0,0);return{...r,img:n}});
+/*THEMES*/
+let look,W,H,S,OY,PX,sky,layers,curtain,cssK=1,lev=LEVELS[0];
+function theme(){const[col,tc,ta,au]=SKY[lev.sky];look=LOOK[lev.sky]();
+  layers=look.layers.map(r=>{if(look.layers!=RAW)return{...r,img:r.i};const[n,x]=mk(L,r.i.height);x.drawImage(r.i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=ta;x.fillStyle=tc;x.fillRect(0,0,L,400);x.globalCompositeOperation='source-over';x.globalAlpha=1;if(r.glow)x.drawImage(r.glow,0,0);return{...r,img:n}});
   let x;[sky,x]=mk(W,H);const bh=(OY+FIELD)*.95/(col.length-1);
   for(let y=0;y<H;y++){const q=Math.min(y/bh,col.length-1.001),i=q|0,f=q-i;R(x,col[i],0,y,W,1);if(f>.6){x.fillStyle=col[i+1];const st=f>.8?2:4;for(let a=(y%2)*(st/2);a<W;a+=st)x.fillRect(a,y,1,1)}}
   curtain=au.map(c=>{const[n,y]=mk(1,90);for(let j=0;j<90;j++){y.globalAlpha=(j<72?(j/72)**1.8*.62:.62*(90-j)/18);y.fillStyle=c;y.fillRect(0,j,1,1)}return n})}
@@ -139,6 +140,10 @@ function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]
 const canFull=()=>document.fullscreenEnabled&&!document.fullscreenElement;
 async function goFull(){if(!canFull())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
 const fullBtn=()=>$('full').hidden=!canFull();fullBtn();document.addEventListener('fullscreenchange',()=>{fullBtn();size()});$('full').onclick=goFull;
+// install as an app: browsers that can ask do so from the button; iPhone and iPad only allow it from the share menu
+{const b=$('inst'),app=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone,site=!!document.querySelector('link[rel=manifest]'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;let ask=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});addEventListener('appinstalled',()=>{b.hidden=true;ask=null});if(ios&&site&&!app)b.hidden=false;
+ b.onclick=async()=>{if(ask){const a=ask;ask=null;b.hidden=true;a.prompt();return}const m=document.querySelector('#menu p'),was=m.dataset.was??=m.textContent;m.textContent='In Safari: Share, then Add to Home Screen';setTimeout(()=>m.textContent=was,8000)}}
 // browsers only allow full screen from a touch, so the very first one anywhere asks for it
 if(touch)addEventListener('pointerup',goFull,{once:true});
 function play(l){splash=false;$('splash').hidden=true;if(touch)goFull();lev=l;theme();audio();$('menu').hidden=true;$('hud').hidden=false;hold=false;document.activeElement?.blur();start(true)}
@@ -157,12 +162,14 @@ function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent=''
   $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dataset.i])};
 // ---------- sync: tap along with a steady click, and the band moves to match ----------
-{const C=.6;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
+{const C=.6,COUNT=4;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
  const set=v=>{delay=Math.max(-.15,Math.min(.4,v));try{localStorage.setItem('santadash-delay',delay.toFixed(3))}catch{}show()};
- const tick=()=>{while(t0+next*C<ac.currentTime+.2){const a=t0+next*C;tone(next%4?84:96,a,.07,.3,'triangle');hiss(a,.04,.25,3500);next++}};
- const run=()=>{audio();if(!ac)return;clearInterval(timer);hits=[];next=0;t0=ac.currentTime+.4;on=true;timer=setInterval(tick,50);$('how').textContent='Listen, then tap in time with the click. Close your eyes if it helps.';$('tapHere').textContent='Tap here';};
+ const tick=()=>{while(t0+next*C<ac.currentTime+.2){const a=t0+next*C;tone(next%4?84:96,a,.07,.3,'triangle');hiss(a,.04,.25,3500);next++}
+   if(!hits.length){const q=Math.floor((ac.currentTime-t0-lag())/C),m=q<0?'Get ready':q<COUNT?COUNT-q:'Tap!';if($('tapHere').textContent!=m)$('tapHere').textContent=m;$('tapHere').classList.toggle('count',q>=0&&q<COUNT)}};
+ const run=()=>{audio();if(!ac)return;clearInterval(timer);hits=[];next=0;t0=ac.currentTime+.9;on=true;timer=setInterval(tick,50);$('how').textContent='Four clicks count you in. Then tap on every click. Close your eyes if it helps.';$('tapHere').textContent='Get ready'};
  const close=()=>{on=false;clearInterval(timer);box.hidden=true;$('menu').hidden=false};
- const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();if(x<-.2)return;
+ const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();if(x<(COUNT-.3)*C)return; // still counting in
+  
    let d=((x%C)+C)%C;if(d>.42)d-=C;hits.push(d);const left=12-hits.length;$('tapHere').textContent=left>0?left+' to go':'Done';
    if(left<=0){on=false;clearInterval(timer);const v=hits.slice(2).sort((a,b)=>a-b),m=(v[4]+v[5])/2,spread=v[8]-v[1];if(spread>.13){$('how').textContent='Those taps were too uneven to trust. Try again.';}else{set(m);$('how').textContent='Saved. The band now plays '+(m>=0?Math.round(m*1000)+' ms earlier':Math.round(-m*1000)+' ms later')+', so it reaches your ear on the beat.'}$('tapHere').textContent='Again'}};
  $('syncBtn').onclick=()=>{$('menu').hidden=true;box.hidden=false;run()};$('syncOk').onclick=close;$('less').onclick=()=>set(delay-.01);$('more').onclick=()=>set(delay+.01);$('zero').onclick=()=>set(0);
@@ -194,7 +201,7 @@ function explain(){const now=s.x/lev.speed,lim=Math.round(GOOD*1000),from=now-1.
     else if(at<now)notes.push({t:at,x:p,y,bad:true,tag:'missed',say:'You missed a circle'})});
   for(const k of taps)if(k.ref<0&&k.t>from)notes.push({t:k.t,x:k.t*lev.speed,y:null,bad:true,extra:true,tag:'extra tap',say:'Extra tap, no circle there'});
   const cause=notes.filter(n=>n.bad).sort((a,b)=>b.t-a.t)[0];
-  return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(s.hit?.what||'something')+habit()}}
+  return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(look.names[s.hit?.what]||s.hit?.what||'something')+habit()}}
 function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1(lev,s,tapped);tapped=false;
   if(['switch','swoop','flip','star'].includes(s.act)){grade();spark(s.x-30,s.y,7,130)}
   if(s.act=='star')spark(s.x,s.y+10,18,280);if(s.act=='portal'){spark(s.x,s.y,26,320);if(lev.tut)say(lev.secs[s.sec].cap,2600);else{pop({S:'Two lines',V:'Gravity!',Z:'Zigzag!'}[s.mode],'#ffffff');popT=.8}}
@@ -214,20 +221,21 @@ function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$
   else if(splash){s.x+=14*dt;if(Math.random()<dt*30)bits.push({x:s.x-PX+W/2-150+Math.random()*40,y:H*.56-OY+Math.random()*70-30,vx:-26-Math.random()*30,vy:-18+Math.random()*20,l:1+Math.random(),c:GLIT[Math.random()*5|0],z:Math.random()<.4?3:2})}
   else{s.x+=70*dt;s.y=H*.27-OY+Math.sin(t*2)*8;if(Math.random()<dt*24)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*20,vx:-30,vy:Math.random()*20,l:.8,c:GLIT[Math.random()*5|0],z:2})}
   for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(splash?14:300)*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
-  for(const f of flakes){f.x-=(mode=='play'?90:16)*f.z*dt;f.y+=26*f.z*dt;f.x=(f.x%W+W)%W;f.y%=H}}
+  for(const f of flakes){f.x-=(mode=='play'?90:16)*f.z*dt;f.y+=(look.dust?-7:26)*f.z*dt;if(f.y<0)f.y+=H;f.x=(f.x%W+W)%W;f.y%=H}}
 // ---------- drawing ----------
 const hash=n=>((n*7919)%97+97)%97;
 function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx=(mode=='play'?px+(s.x-px)*k:s.x)-(mode=='play'?pre*lev.speed:0),sy=mode=='play'?py+(s.y-py)*k:s.y,cam=sx-PX,gy=OY+FIELD;
   const beat=mode=='menu'?t/.8:sx/lev.ppb,pulse=calm?.3:Math.max(0,1-(beat%1)*2.2);
   g.setTransform(1,0,0,1,0,0);g.drawImage(sky,0,0);if(shake>0)g.translate(Math.round(Math.random()*6-3),Math.round(Math.random()*6-3));
-  for(const q of stars){const a=Math.round(((q.x-cam*.02)%L+L)%L)-10,y=Math.round(q.y*gy);if(a>W)continue;g.fillStyle=Math.sin(t*2+q.p)>-.5?'#fff':'#8fa9dc';
+  if(look.stars)for(const q of stars){const a=Math.round(((q.x-cam*.02)%L+L)%L)-10,y=Math.round(q.y*gy);if(a>W)continue;g.fillStyle=Math.sin(t*2+q.p)>-.5?'#fff':'#8fa9dc';
     if(q.b)STAR.forEach((r,j)=>{for(let i=0;i<9;i++)if(r[i]=='#')g.fillRect(a+i,y+j,1,1)});else g.fillRect(a,y,q.p>4?2:1,q.p>4?2:1)}
   // northern lights
   const nt=calm?0:t;curtain.forEach((c,n)=>{for(let a=0;a<W;a+=3){const u=a+cam*.04+n*170,y=gy*(.2+n*.13)+Math.sin(u/70+nt*.35+n)*22+Math.sin(u/23-nt*.5)*7,h=70+Math.sin(u/31+nt*.8+n*2)*26+pulse*8;g.globalAlpha=.55+.45*Math.sin(u/47+nt*.6+n*3);if(g.globalAlpha>.05)g.drawImage(c,0,0,1,90,a,Math.round(y-h*.6),3,Math.round(h))}});g.globalAlpha=1;
   for(const l of layers){const y=l.up?gy-l.up:gy-l.img.height+(l.glow?6:0);for(let a=-Math.floor(((cam*l.f)%L+L)%L);a<W;a+=L)g.drawImage(l.img,a,y)}
+  if(look.floor)look.floor(gy,cam);else{const[ga,gb,gc]=look.ground;
   // snowy ground with a string of lights that blinks on the beat
-  R(g,'#dfe9f8',-5,gy,W+10,H);R(g,D,-5,gy,W+10,2);R(g,'#fff',-5,gy+2,W+10,5);
-  for(let q=Math.floor(cam/23);q<(cam+W)/23;q++){const h=hash(q);R(g,'#b9cbe6',q*23-cam,gy+20+h*Math.max(4,H-gy-24)/97,4+h%5,2);if(Math.sin(t*3+q*1.7)>.75)R(g,GLIT[h%5],q*23-cam+9,gy+18+(h*3%97)*Math.max(4,H-gy-24)/97,2,2)}
+  R(g,ga,-5,gy,W+10,H);R(g,D,-5,gy,W+10,2);R(g,gb,-5,gy+2,W+10,5);
+  for(let q=Math.floor(cam/23);q<(cam+W)/23;q++){const h=hash(q);R(g,gc,q*23-cam,gy+20+h*Math.max(4,H-gy-24)/97,4+h%5,2);if(Math.sin(t*3+q*1.7)>.75)R(g,GLIT[h%5],q*23-cam+9,gy+18+(h*3%97)*Math.max(4,H-gy-24)/97,2,2)}}
   for(let q=Math.floor(cam/16)-1;q<(cam+W)/16+1;q++){const a=q*16-cam,d=[0,3,4,3][((q%4)+4)%4];R(g,'#1d5a3a',a,gy+8+d,16,1);const on=(q+Math.floor(beat))%2==0;R(g,D,a+5,gy+9+d,5,6);R(g,on&&pulse>.05?LIT[((q%5)+5)%5]:'#7f8db0',a+6,gy+10+d,3,4);if(on&&pulse>.4)R(g,'#fff',a+6,gy+10+d,2,2)}
   if(mode!='menu'){const vis=(x,m=60)=>x-cam>-m&&x-cam<W+m;
     // the lines he stays on: two to move between, or one with gravity
@@ -247,16 +255,19 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
     const r=get(lev);if(!prac&&oldBest>0&&oldBest<100&&vis(oldBest/100*lev.w)){const a=Math.round(oldBest/100*lev.w-cam);R(g,D,a,gy-30,2,30);R(g,'#ffe07a',a+2,gy-30,14,9)}
     // candy cane tunnels, with fairy lights frozen into the ice
     for(let q=Math.floor(cam/COL)-1;q<=(cam+W)/COL;q++){const c=lev.cols.get(q);if(!c)continue;const a=Math.round(q*COL-cam),u=OY+c[0],v=OY+c[1],n=lev.cols.get(q-1),m=lev.cols.get(q+1),stripe=((q%4)+4)%4<2,ga=c[2];
-      if(ga){for(const[y,d]of[[u,-1],[v,1]]){if(y>=gy)continue;const y0=d<0?y-13:y;R(g,D,a,y0,COL,14);R(g,'#1f7a45',a,y0+2,COL,10);R(g,'#4fc47a',a+hash(q)%5,y0+3,3,6);R(g,'#ffe07a',a+hash(q+3)%6,y0+4+hash(q)%5,2,2);if(q%4==0)R(g,LIT[((q/4%5)+5)%5],a+2,y0+4,4,5)}continue}
-      R(g,'#1d3f80',a,-5,COL,u+5);if(v<gy)R(g,'#1d3f80',a,v,COL,gy-v);const h=hash(q);
-      R(g,'#2b569f',a+h%5,h*u/97,3,9);if(v<gy)R(g,'#2b569f',a+h%5,v+16+h*(gy-v-26)/97,3,Math.min(9,gy-v-16));if(h%7==0)R(g,'#8fc4ff',a+3,h*u/97+20,1,5);
+      if(ga){for(const[y,d]of[[u,-1],[v,1]]){if(y>=gy)continue;const y0=d<0?y-13:y;R(g,D,a,y0,COL,14);R(g,look.vine[0],a,y0+2,COL,10);R(g,look.vine[1],a+hash(q)%5,y0+3,3,6);R(g,look.vine[2],a+hash(q+3)%6,y0+4+hash(q)%5,2,2);if(q%4==0)R(g,LIT[((q/4%5)+5)%5],a+2,y0+4,4,5)}continue}
+      const tx=((q%8)+8)%8*8,h=hash(q);
+      if(look.wall){const w=look.wall,fill=(y0,y1)=>{for(let y=y0;y<y1;){const o=((y-OY)%96+96)%96,k=Math.min(96-o,y1-y);g.drawImage(w,tx,o,COL,k,a,y,COL,k);y+=k}};fill(-5,u);if(v<gy)fill(v,gy)}else{
+      R(g,'#1d3f80',a,-5,COL,u+5);if(v<gy)R(g,'#1d3f80',a,v,COL,gy-v);
+      R(g,'#2b569f',a+h%5,h*u/97,3,9);if(v<gy)R(g,'#2b569f',a+h%5,v+16+h*(gy-v-26)/97,3,Math.min(9,gy-v-16));if(h%7==0)R(g,'#8fc4ff',a+3,h*u/97+20,1,5)}
       if(q%5==0){const on=(q/5+Math.floor(beat))%2==0;const cc=on?LIT[((q/5%5)+5)%5]:'#6b7fae';R(g,cc,a+2,u-20,4,5);if(v<gy)R(g,cc,a+2,v+16,4,5)}
+      if(look.rim){const m=look.rim;g.save();g.translate(a,u);g.scale(1,-1);g.drawImage(m,tx,0,COL,13,0,0,COL,13);g.restore();if(v<gy)g.drawImage(m,tx,0,COL,13,a,v,COL,13)}else{
       R(g,D,a,u-13,COL,13);R(g,stripe?'#d8232f':'#fff',a,u-11,COL,9);R(g,stripe?'#ff7a6e':'#fff',a,u-11,COL,2);R(g,stripe?'#93142c':'#c3cfe6',a,u-4,COL,2);
-      if(v<gy){R(g,D,a,v,COL,13);R(g,stripe?'#d8232f':'#fff',a,v+2,COL,9);R(g,stripe?'#ff7a6e':'#fff',a,v+2,COL,2);R(g,stripe?'#93142c':'#c3cfe6',a,v+9,COL,2)}
-      if(!n||!m){const X=n?a+COL-2:a-9;for(const[y0,y1]of[[-5,u],[v,gy]]){R(g,D,X,y0,11,y1-y0);for(let y=y0;y<y1;y+=8)R(g,((y-OY)>>3)%4&2?'#d8232f':'#fff',X+2,y,7,Math.min(8,y1-y));R(g,'#ffffff66',X+2,y0,2,y1-y0)}R(g,D,X,u-2,11,2);R(g,D,X,v,11,2)}}
+      if(v<gy){R(g,D,a,v,COL,13);R(g,stripe?'#d8232f':'#fff',a,v+2,COL,9);R(g,stripe?'#ff7a6e':'#fff',a,v+2,COL,2);R(g,stripe?'#93142c':'#c3cfe6',a,v+9,COL,2)}}
+      if(!n||!m){const X=n?a+COL-2:a-9;for(const[y0,y1]of[[-5,u],[v,gy]]){R(g,D,X,y0,11,y1-y0);for(let y=y0;y<y1;y+=8)R(g,((y-OY)>>3)%4&2?look.post[0]:look.post[1],X+2,y,7,Math.min(8,y1-y));R(g,'#ffffff66',X+2,y0,2,y1-y0)}R(g,D,X,u-2,11,2);R(g,D,X,v,11,2)}}
     // towers of presents with a tree on top
-    lev.tw.forEach((q,i)=>{if(!vis(q.x))return;const a=Math.round(q.x-cam),y=gy-q.n*U;for(let r=0;r<q.n;r++)g.drawImage(GIFT[hash(i*5+r*3+q.n)%5],a-18+[0,2,-2,1][(r+i)%4],y+r*U);R(g,D,a-20,y-1,40,6);R(g,'#fff',a-18,y,36,4);g.drawImage(TREES[i%3],a-17,y-40)});
-    lev.o.forEach((o,i)=>{if(!vis(o.x))return;const a=Math.round(o.x-cam),b=OY+Math.round(o.y);if(o.s){const k=calm?0:Math.sin(t*2+i)*0;R(g,D,a-1,0,3,b-17);R(g,'#ffe07a',a,0,1,b-17)}g.drawImage(ORB[i%5],a-16,b-21);if(Math.sin(t*5+i*2)>.6){R(g,'#fff',a+7,b-13,1,5);R(g,'#fff',a+5,b-11,5,1)}});
+    lev.tw.forEach((q,i)=>{if(!vis(q.x))return;const a=Math.round(q.x-cam),y=gy-q.n*U;for(let r=0;r<q.n;r++)g.drawImage(look.blocks[hash(i*5+r*3+q.n)%5],a-18+[0,2,-2,1][(r+i)%4],y+r*U);R(g,D,a-20,y-1,40,6);R(g,'#fff',a-18,y,36,4);g.drawImage(look.tops[i%3],a-17,y-40)});
+    lev.o.forEach((o,i)=>{if(!vis(o.x))return;const a=Math.round(o.x-cam),b=OY+Math.round(o.y);if(o.s){const k=calm?0:Math.sin(t*2+i)*0;R(g,D,a-1,0,3,b-17);R(g,'#ffe07a',a,0,1,b-17)}g.drawImage(look.balls[i%5],a-16,b-21);if(Math.sin(t*5+i*2)>.6){R(g,'#fff',a+7,b-13,1,5);R(g,'#fff',a+5,b-11,5,1)}});
     lev.rings.forEach((q,i)=>{if(!vis(q.x))return;const a=Math.round(q.x-cam),b=OY+Math.round(q.y),z=i<=s.ring?0:3+Math.round(pulse*4);if(z)for(let j=0;j<8;j++){const w=j*TAU/8+(calm?0:t);R(g,GLIT[j%5],a+Math.cos(w)*(20+z),b+Math.sin(w)*(20+z),3,3)}g.globalAlpha=z?1:.35;g.drawImage(BIGSTAR,a-18,b-18);g.globalAlpha=1});
     rings();
     lev.p.forEach((q,i)=>{if(got[i]||!vis(q.x))return;g.drawImage(BELL,Math.round(q.x-cam)-13,OY+Math.round(q.y+Math.sin(t*4)*2)-14)});
@@ -277,7 +288,7 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
   else if(mode!='dead'){const f=t%3>2.87?4:(t*(mode=='play'?14:8)|0)%4,vy=mode=='play'?(s.y-py)/STEP:0,want=Math.max(-.46,Math.min(.46,vy/620));tilt+=(want-tilt)*.35;
     const cx=mode=='menu'?Math.round(W*(W>H?.74:.5)):PX,y0=Math.round(OY+sy-FH/2-2+(mode=='play'&&!calm&&Math.abs(vy)<1?Math.sin(t*5)*2.5:0));
     for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,Math.round(cx-FW/2+i),y0+Math.round((i-FW/2)*tilt),4,FH)} // tilt in 4 px strips keeps every pixel square
-  for(const f of flakes)R(g,'#ffffff',f.x,f.y,f.z>1.15?2:1,f.z>1.15?2:1);
+  for(const f of flakes)if(!look.dust||f.z<1)R(g,look.flake,f.x,f.y,f.z>1.15?2:1,f.z>1.15?2:1);
   g.setTransform(1,0,0,1,0,0);if(mode!='menu'){const q=pct();if($('pc').textContent!=q+'%')$('pc').textContent=q+'%';$('fill').style.width=Math.min(100,s.x/lev.w*100)+'%'}}
 size();addEventListener('resize',size);menu();
 let p0=0;function loop(n){update(Math.min((n-p0)/1000||0,.05));p0=n;draw();requestAnimationFrame(loop)}

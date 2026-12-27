@@ -13,7 +13,9 @@
 - It is a timing game with static levels, so players can improve their records. Never randomise a level.
 - He never changes direction by himself: every cave starts with a tap in the wreath.
 - Every tap has a ring, and every tap plays the solo. Do not change the harmony without being asked.
-- All graphics are Christmas themed. Bright green trees are dangerous, blue ones are background.
+- All graphics are Christmas themed. In the village, bright green trees are dangerous, blue ones are background.
+- Each level has its own look in `src/themes.js`: snowy village, great hall with chimneys, the Arctic, gingerbread land. Paint only, never hitboxes. Backgrounds stay muted, and nothing in them may look like an obstacle (no round things at flying height).
+- Installable and fully offline (`static/sw.js`). Never load anything from another site. `python3 tests/offline.py` guards this.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.
 - Never use em dashes or en dashes in text.

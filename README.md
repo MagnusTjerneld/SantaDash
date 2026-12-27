@@ -16,7 +16,13 @@ Santa stays on the lines.
 
 A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good within 85 ms. A Good tap can never crash him; Early, Late and missed taps can.
 
-Sync in the menu measures the delay of the speaker or headphones: tap along with a click, and the band moves to match.
+Each level has its own look (`src/themes.js`): snowy village, great hall, Arctic, gingerbread land.
+
+Sync in the menu measures the delay of the speaker or headphones: after a four-click count-in, tap along, and the band moves to match.
+
+## Install it
+
+It is a web app that works offline after the first visit. Android, Chrome and Edge: press Install in the menu. iPhone and iPad: Share, then Add to Home Screen.
 
 ## Run it
 
