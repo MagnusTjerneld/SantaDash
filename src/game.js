@@ -108,13 +108,18 @@ async function goFull(){if(!canFull())return;try{await document.documentElement.
 const fullBtn=()=>$('full').hidden=!canFull();fullBtn();document.addEventListener('fullscreenchange',()=>{fullBtn();size()});$('full').onclick=goFull;
 // browsers only allow full screen from a touch, so the very first one anywhere asks for it
 if(touch)addEventListener('pointerup',goFull,{once:true});
-function play(l){if(touch)goFull();lev=l;theme();audio();$('menu').hidden=true;$('hud').hidden=false;hold=false;document.activeElement?.blur();start(true)}
+function play(l){splash=false;$('splash').hidden=true;if(touch)goFull();lev=l;theme();audio();$('menu').hidden=true;$('hud').hidden=false;hold=false;document.activeElement?.blur();start(true)}
 function die(){if(!lev.tut&&cp&&s.x-cp.s.x<lev.speed*1.3&&++cp.f>=3)cp=cp.prev; // a checkpoint you cannot get out of steps back one
   mode='dead';wait=lev.tut?.45:.6;clearTimeout(msgTimer);shake=calm?0:.25;const q=pct(),r=get(lev);if(!prac&&!lev.tut&&q>r.best){r.best=q;newBest=true;save()}
   $('msg').textContent=lev.tut?'':newBest?'New best '+q+'%':q+'%';spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
 function win(){mode='win';wait=0;clearTimeout(msgTimer);const r=get(lev),n=got.filter(Boolean).length,q=timing(),nb=!prac&&q>r.timing;if(!prac||lev.tut){r.best=100;r.bells=Math.max(r.bells,n);r.timing=Math.max(r.timing,q);save()}
   $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached! Timing ${q}%${nb?', new record':''}, ${n} of 3 bells`;sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
-function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=false;
+// ---------- splash: Santa hangs in the air until someone presses ----------
+let splash=true;
+{const c=document.createElement('canvas');c.width=LOGO.w;c.height=LOGO.h;logo(c.getContext('2d'),0,0,0);document.querySelector('h1').append(c)}
+function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[72,76,79,84].forEach((m,i)=>{tone(m,a+i*.09,.4,.13,'triangle');tone(m+12,a+i*.09,.25,.05,'sine')}))}
+$('splash').onclick=enter;
+function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
   $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dataset.i])};
@@ -125,7 +130,7 @@ const press=()=>{if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='pla
 cv.onpointerdown=e=>{e.preventDefault();press()};addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
 addEventListener('contextmenu',e=>e.preventDefault());
 const K=e=>[' ','ArrowUp','w','W'].includes(e.key);
-addEventListener('keydown',e=>{if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press()});
+addEventListener('keydown',e=>{if(splash){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!='Tab'){e.preventDefault();enter()}return}if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(K(e))hold=false});addEventListener('blur',()=>hold=false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!='menu')menu()});
 function step(){px=s.x;py=s.y;const dead=step1(lev,s,tapped);tapped=false;
@@ -143,8 +148,9 @@ function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$
     if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
   else if(mode=='dead'){wait-=dt;if(wait<=0)start()}
   else if(mode=='win'){wait+=dt;s.x+=lev.speed*dt;s.y+=(120-s.y)*dt*2;if(Math.random()<dt*9){const q=s.x-PX+Math.random()*W;spark(q,40+Math.random()*130,24,300)}}
+  else if(splash){s.x+=14*dt;if(Math.random()<dt*30)bits.push({x:s.x-PX+W/2-150+Math.random()*40,y:H*.56-OY+Math.random()*70-30,vx:-26-Math.random()*30,vy:-18+Math.random()*20,l:1+Math.random(),c:GLIT[Math.random()*5|0],z:Math.random()<.4?3:2})}
   else{s.x+=70*dt;s.y=H*.27-OY+Math.sin(t*2)*8;if(Math.random()<dt*24)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*20,vx:-30,vy:Math.random()*20,l:.8,c:GLIT[Math.random()*5|0],z:2})}
-  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=300*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
+  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(splash?14:300)*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
   for(const f of flakes){f.x-=(mode=='play'?90:16)*f.z*dt;f.y+=26*f.z*dt;f.x=(f.x%W+W)%W;f.y%=H}}
 // ---------- drawing ----------
 const hash=n=>((n*7919)%97+97)%97;
@@ -197,7 +203,10 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
       R(g,D,a-46,gy-140,92,34);R(g,'#fff',a-43,gy-137,86,28);R(g,'#d8232f',a-43,gy-137,86,3);R(g,'#d8232f',a-43,gy-112,86,3);g.fillStyle='#d8232f';g.font='700 13px "Pixelify Sans",monospace';g.textAlign='center';g.fillText('NORTH POLE',a,gy-118)}
     if(prac&&!lev.tut&&cp&&vis(cp.s.x)){const a=Math.round(cp.s.x-cam);R(g,D,a-1,gy-22,3,22);R(g,'#4fe0b0',a+2,gy-22,10,8)}}
   for(const b of bits)R(g,b.c,b.x-cam,b.y+OY,b.z,b.z);
-  if(mode!='dead'){const f=t%3>2.87?4:(t*(mode=='play'?14:8)|0)%4,vy=mode=='play'?(s.y-py)/STEP:0,want=Math.max(-.46,Math.min(.46,vy/620));tilt+=(want-tilt)*.35;
+  if(splash&&mode=='menu'){const z=H>=330?3:2,f=t%4>3.86?4:(t*5|0)%4,bob=calm?0:Math.sin(t*1.3)*7,tl=calm?0:Math.sin(t*1.3+1.2)*.035,x0=Math.round(W/2-FW*z/2),y0=Math.round(H*.56-FH*z/2+bob);
+    for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,x0+i*z,y0+Math.round((i-FW/2)*z*tl),4*z,FH*z);
+    logo(g,Math.round((W-LOGO.w)/2),Math.max(4,Math.round(H*.035)),t/.8)}
+  else if(mode!='dead'){const f=t%3>2.87?4:(t*(mode=='play'?14:8)|0)%4,vy=mode=='play'?(s.y-py)/STEP:0,want=Math.max(-.46,Math.min(.46,vy/620));tilt+=(want-tilt)*.35;
     const cx=mode=='menu'?Math.round(W*(W>H?.74:.5)):PX,y0=Math.round(OY+sy-FH/2-2+(mode=='play'&&!calm&&Math.abs(vy)<1?Math.sin(t*5)*2.5:0));
     for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,Math.round(cx-FW/2+i),y0+Math.round((i-FW/2)*tilt),4,FH)} // tilt in 4 px strips keeps every pixel square
   for(const f of flakes)R(g,'#ffffff',f.x,f.y,f.z>1.15?2:1,f.z>1.15?2:1);

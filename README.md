@@ -32,6 +32,7 @@ Pushing to `main` checks, builds and deploys to GitHub Pages through Actions.
 - `src/engine.js`: rules, physics and the level charts
 - `src/game.js`: music, input, drawing, records
 - `src/scenery.js`: background drawing helpers
+- `src/logo.js`: the candy cane logo, drawn in code
 - `src/head.html`: page, menu and styles
 - `art/traced.py`: Santa's stitch map, one row per knitted row. `art/shaded.py` adds the 16-bit shading and writes the sprite sheet (copy the result to `src/`)
 - `archive/`: earlier versions, see below

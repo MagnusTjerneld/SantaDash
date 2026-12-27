@@ -29,8 +29,14 @@ button:focus-visible{outline:3px solid #ffe07a;outline-offset:2px}
 <div id="msg" aria-live="polite"></div>
 <style>
 #menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;padding:16px;max-width:980px;margin:auto}
-h1{margin:0;font-size:60px;line-height:1;color:#fff;transform:skewX(-8deg);transform-origin:0 100%;text-shadow:3px 0 #c81e2b,-3px 0 #c81e2b,0 -3px #c81e2b,3px 3px #c81e2b,-3px 3px #c81e2b,0 7px #8a1230,3px 7px #8a1230,-3px 7px #8a1230,0 10px #17121f}
-#menu p{max-width:21em;margin:14px 0 0;color:#fff;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
+h1{margin:0;height:104px}
+h1 canvas{position:static;height:100%;margin-left:-10px;pointer-events:none}
+#splash{position:absolute;inset:0;width:100%;border:0;background:none;box-shadow:none;color:#ffe07a;font-size:32px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5.5%;text-shadow:3px 0 #17121f,-3px 0 #17121f,0 -3px #17121f,0 4px #17121f,3px 3px #17121f,-3px 3px #17121f}
+#splash:focus-visible{outline:none}
+#splash span{animation:glow 1.6s steps(6) infinite alternate}
+@keyframes glow{from{opacity:1}to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#splash span{animation:none}}
+#menu p{max-width:21em;margin:2px 0 0;color:#fff;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
 #cards{margin-top:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding-top:120px}
 #cards button{display:block;text-align:left;padding:10px 14px 14px}
 #cards b{font-size:20px;white-space:nowrap;gap:6px;display:flex;justify-content:space-between}
@@ -38,7 +44,7 @@ h1{margin:0;font-size:60px;line-height:1;color:#fff;transform:skewX(-8deg);trans
 #cards i::after{content:"";display:block;height:100%;width:var(--p);background:repeating-linear-gradient(115deg,#d8232f 0 8px,#ffd9d9 8px 16px)}
 #cards small{font-size:14px;gap:6px;white-space:nowrap;font-weight:500;display:flex;justify-content:space-between}
 #opts{flex-wrap:wrap;display:flex;gap:10px;margin-top:12px}
-.short #cards{padding-top:8px}.short #menu{padding:12px 16px}.short #cards button{padding:6px 12px 10px}.short #opts{margin-top:10px}.short h1{font-size:50px}
+.short #cards{padding-top:8px}.short #menu{padding:12px 16px}.short #cards button{padding:6px 12px 10px}.short #opts{margin-top:10px}.short h1{height:92px}
 </style>
-<div id="menu"><h1>Santa Dash</h1><p>Stay on the lines. Your taps play the solo.</p>
-<div id="cards"></div><div id="opts"><button id="school">Flight School</button><button id="prac" aria-pressed="false">Practice: off</button><button id="snd">Music: on</button><button id="full" hidden>Full screen</button></div></div></div>
+<div id="menu" hidden><h1 aria-label="Santa Dash"></h1><p>Stay on the lines. Your taps play the solo.</p>
+<div id="cards"></div><div id="opts"><button id="school">Flight School</button><button id="prac" aria-pressed="false">Practice: off</button><button id="snd">Music: on</button><button id="full" hidden>Full screen</button></div></div><button id="splash"><span>Press to play</span></button></div>
