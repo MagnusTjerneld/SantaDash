@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Santa Dash</title>
+<meta name="claude:search" content="Santa Dash is a fast, hard, full-screen landscape one-button pixel art rhythm game starring a flying superhero Santa. Each level is a Christmas carol and every tap plays a note of the solo while he moves between lines of light, leaps towers of presents and zigzags through candy cane caves. Best percent, timing score, bells, practice mode and a tutorial.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#14224f;color:#17121f;font:500 17px/1.25 "Pixelify Sans",monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}
+button{font:700 17px "Pixelify Sans",monospace;min-height:46px;padding:0 16px;border:3px solid #17121f;border-radius:0;background:#f2f5fa;color:#17121f;box-shadow:inset 0 3px #fff,inset 0 -4px #b3c0d6;cursor:pointer;touch-action:manipulation}
+button.r,button[aria-pressed=true]{background:#c81e2b;color:#fff;box-shadow:inset 0 3px #f0453a,inset 0 -4px #8a1230}
+button:focus-visible{outline:3px solid #ffe07a;outline-offset:2px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="stage"><canvas id="c" aria-label="Santa Dash game"></canvas>
+<style>
+#hud{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:center;color:#fff;pointer-events:none;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
+#hud button{pointer-events:auto;text-shadow:none}
+#bar{opacity:.8;flex:1;height:16px;border:3px solid #17121f;background:#17121f88;position:relative}
+#fill{height:100%;width:0;background:repeating-linear-gradient(115deg,#d8232f 0 9px,#fff 9px 18px)}
+#mark{position:absolute;top:-6px;width:4px;height:22px;background:#ffe07a;outline:2px solid #17121f}
+#pc{width:3.2em;text-align:right;font-weight:700;font-size:20px}
+#pop{position:absolute;font-weight:700;font-size:20px;pointer-events:none;transform:translate(-50%,0);text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 2px #17121f}
+#msg{position:absolute;left:12px;right:12px;top:62px;text-align:center;color:#fff;font-weight:700;font-size:28px;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f;pointer-events:none}
+</style>
+<div id="hud" hidden><button id="quit">Menu</button><div id="bar"><div id="fill"></div><div id="mark"></div></div><span id="pc">0%</span></div>
+<div id="pop"></div>
+<div id="msg" aria-live="polite"></div>
+<style>
+#menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;padding:16px;max-width:980px;margin:auto}
+h1{margin:0;font-size:60px;line-height:1;color:#fff;transform:skewX(-8deg);transform-origin:0 100%;text-shadow:3px 0 #c81e2b,-3px 0 #c81e2b,0 -3px #c81e2b,3px 3px #c81e2b,-3px 3px #c81e2b,0 7px #8a1230,3px 7px #8a1230,-3px 7px #8a1230,0 10px #17121f}
+#menu p{max-width:21em;margin:14px 0 0;color:#fff;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
+#cards{margin-top:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding-top:120px}
+#cards button{display:block;text-align:left;padding:10px 14px 14px}
+#cards b{font-size:20px;white-space:nowrap;gap:6px;display:flex;justify-content:space-between}
+#cards i{display:block;height:12px;border:2px solid #17121f;background:#fff;margin:6px 0}
+#cards i::after{content:"";display:block;height:100%;width:var(--p);background:repeating-linear-gradient(115deg,#d8232f 0 8px,#ffd9d9 8px 16px)}
+#cards small{font-size:14px;gap:6px;white-space:nowrap;font-weight:500;display:flex;justify-content:space-between}
+#opts{flex-wrap:wrap;display:flex;gap:10px;margin-top:12px}
+.short #cards{padding-top:8px}.short #menu{padding:12px 16px}.short #cards button{padding:6px 12px 10px}.short #opts{margin-top:10px}.short h1{font-size:50px}
+</style>
+<div id="menu"><h1>Santa Dash</h1><p>Stay on the lines. Your taps play the solo.</p>
+<div id="cards"></div><div id="opts"><button id="school">Flight School</button><button id="prac" aria-pressed="false">Practice: off</button><button id="snd">Music: on</button><button id="full" hidden>Full screen</button></div></div></div>
