@@ -82,9 +82,9 @@ function step1(l,s,tap){const caught=tap&&l.ref&&catchTap(l,s),did=caught?s.act:
     s.buf--;if(s.v||s.off>0){s.v-=GR*STEP;s.off+=s.v*STEP;if(s.off<=0)s.off=s.v=0}
     s.u++;s.y=s.y0+(s.y1-s.y0)*smooth(s.u/EASE)-s.off}
   const L=s.x+HB.l,R=s.x+HB.r,T=s.y+HB.t,D=s.y+HB.b;
-  if(s.mode=='Z')for(let k=Math.floor(L/COL);k<=Math.floor(R/COL);k++){const c=l.cols.get(k);if(c&&(T<c[0]||D>c[1]))return true}
-  for(const q of l.tw){const y=FIELD-q.n*U;if(q.x+14>L&&q.x-14<R&&D>y||q.x+6>L&&q.x-6<R&&D>y-24)return true}
-  for(const o of l.o){const dx=o.x-Math.max(L,Math.min(o.x,R)),dy=o.y-Math.max(T,Math.min(o.y,D));if(dx*dx+dy*dy<OR*OR)return true}
+  if(s.mode=='Z')for(let k=Math.floor(L/COL);k<=Math.floor(R/COL);k++){const c=l.cols.get(k);if(c&&(T<c[0]||D>c[1])){s.hit={what:c[2]?'the garland':'the cave wall',x:k*COL+COL/2,y:T<c[0]?c[0]:c[1],r:16};return true}}
+  for(const q of l.tw){const y=FIELD-q.n*U;if(q.x+14>L&&q.x-14<R&&D>y||q.x+6>L&&q.x-6<R&&D>y-24){s.hit={what:'the presents',x:q.x,y:y-4,r:30};return true}}
+  for(const o of l.o){const dx=o.x-Math.max(L,Math.min(o.x,R)),dy=o.y-Math.max(T,Math.min(o.y,D));if(dx*dx+dy*dy<OR*OR){s.hit={what:'a ball',x:o.x,y:o.y,r:22};return true}}
   return false}
 const grab=(p,s)=>{const dx=p.x-Math.max(s.x+HB.l,Math.min(p.x,s.x+HB.r)),dy=p.y-Math.max(s.y+HB.t,Math.min(p.y,s.y+HB.b));return dx*dx+dy*dy<PR*PR};
 // A perfect player flies each chart once, and the level is built around that flight. So every level is on the beat and can be beaten.

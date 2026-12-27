@@ -110,7 +110,7 @@ function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j],
   b<.042?pop('Perfect'+n(),'#ffe07a'):b<GOOD?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
 let msgTimer;const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];
-  mode='play';acc=0;tapped=false;streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
+  mode='play';acc=0;tapped=false;log=[];why=null;streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
   $('mark').style.left=oldBest+'%';$('mark').hidden=!oldBest;if(lev.tut)say(lev.secs[s.sec].cap,2600);else say(cp?'':prac?'Practice':lev.name+', try '+r.tries,1500)}
 const canFull=()=>document.fullscreenEnabled&&!document.fullscreenElement;
 async function goFull(){if(!canFull())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
@@ -119,8 +119,8 @@ const fullBtn=()=>$('full').hidden=!canFull();fullBtn();document.addEventListene
 if(touch)addEventListener('pointerup',goFull,{once:true});
 function play(l){splash=false;$('splash').hidden=true;if(touch)goFull();lev=l;theme();audio();$('menu').hidden=true;$('hud').hidden=false;hold=false;document.activeElement?.blur();start(true)}
 function die(){if(!lev.tut&&cp&&s.x-cp.s.x<lev.speed*1.3&&++cp.f>=3)cp=cp.prev; // a checkpoint you cannot get out of steps back one
-  mode='dead';wait=lev.tut?.45:.6;clearTimeout(msgTimer);shake=calm?0:.25;const q=pct(),r=get(lev);if(!prac&&!lev.tut&&q>r.best){r.best=q;newBest=true;save()}
-  $('msg').textContent=lev.tut?'':newBest?'New best '+q+'%':q+'%';spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
+  why=WHY?explain():null;mode='dead';wait=why?4:lev.tut?.45:.6;clearTimeout(msgTimer);shake=calm?0:.25;const q=pct(),r=get(lev);if(!prac&&!lev.tut&&q>r.best){r.best=q;newBest=true;save()}
+  $('msg').textContent=(why?why.text+'\n':'')+(lev.tut?'':newBest?'New best '+q+'%':q+'%');spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
 function win(){mode='win';wait=0;clearTimeout(msgTimer);const r=get(lev),n=got.filter(Boolean).length,q=timing(),nb=!prac&&q>r.timing;if(!prac||lev.tut){r.best=100;r.bells=Math.max(r.bells,n);r.timing=Math.max(r.timing,q);save()}
   $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached! Timing ${q}%${nb?', new record':''}, ${n} of 3 bells`;sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
 // ---------- splash: Santa hangs in the air until someone presses ----------
@@ -135,14 +135,28 @@ $('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dat
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);
 $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$('prac').textContent=prac?'Practice: on':'Practice: off'};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='Music: '+(sound?'on':'off')};
-const press=()=>{if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'){strum();tapped=true}};
+const press=()=>{if(mode=='dead'&&why){if(wait<3.6)return start();
+  // a tap that came just after the crash: say how late it was
+  const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'){strum();tapped=true}};
 cv.onpointerdown=e=>{e.preventDefault();press()};addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
 addEventListener('contextmenu',e=>e.preventDefault());
 const K=e=>[' ','ArrowUp','w','W'].includes(e.key);
 addEventListener('keydown',e=>{if(splash){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!='Tab'){e.preventDefault();enter()}return}if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(K(e))hold=false});addEventListener('blur',()=>hold=false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!='menu')menu()});
-function step(){px=s.x;py=s.y;const dead=step1(lev,s,tapped);tapped=false;
+// ---------- why did he crash? Set WHY to false to turn the explanation off ----------
+const WHY=true;let log=[],why=null;
+function explain(){const now=s.x/lev.speed,lim=Math.round(GOOD*1000),from=now-1.3,taps=log.filter(t=>t>from-.3).map(t=>({t,ref:-1})),notes=[];
+  // pair every circle just passed with the nearest tap, closest pairs first
+  const pairs=[];lev.press.forEach((p,j)=>{const at=p/lev.speed;if(at<from-.3||at>now+.25)return;taps.forEach(k=>{const d=k.t-at;if(Math.abs(d)<.3)pairs.push([Math.abs(d),d,j,k])})});
+  pairs.sort((a,b)=>a[0]-b[0]);const done={};for(const[,d,j,k]of pairs)if(k.ref<0&&!(j in done)){k.ref=j;done[j]=d}
+  lev.press.forEach((p,j)=>{const at=p/lev.speed;if(at<from||at>now+.25)return;const y=lev.pressY[j];
+    if(j in done){const ms=Math.round(done[j]*1000),bad=Math.abs(done[j])>GOOD+.004;notes.push({t:at+done[j],x:p,y,bad,tag:(ms>0?'+':'')+ms+' ms',say:`${Math.abs(ms)} ms too ${ms>0?'late':'early'} (limit ${lim})`})}
+    else if(at<now)notes.push({t:at,x:p,y,bad:true,tag:'missed',say:'You missed a circle'})});
+  for(const k of taps)if(k.ref<0&&k.t>from)notes.push({t:k.t,x:k.t*lev.speed,y:null,bad:true,extra:true,tag:'extra tap',say:'Extra tap, no circle there'});
+  const cause=notes.filter(n=>n.bad).sort((a,b)=>b.t-a.t)[0];
+  return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(s.hit?.what||'something')}}
+function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1(lev,s,tapped);tapped=false;
   if(['switch','swoop','flip','star'].includes(s.act)){grade();spark(s.x-30,s.y,7,130)}
   if(s.act=='star')spark(s.x,s.y+10,18,280);if(s.act=='portal'){spark(s.x,s.y,26,320);if(lev.tut)say(lev.secs[s.sec].cap,2600);else{pop({S:'Two lines',V:'Gravity!',Z:'Zigzag!'}[s.mode],'#ffffff');popT=.8}}
   lev.p.forEach((q,i)=>{if(!got[i]&&grab(q,s)){got[i]=true;sfx(a=>{tone(84,a,.1,.2);tone(91,a+.07,.25,.2)});spark(q.x,q.y,18,240,['#ffe07a','#fff'])}});
@@ -211,6 +225,11 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
     if(vis(lev.w+70,140)){const a=Math.round(lev.w+70-cam);cane(g,a-9,gy-190,18,190);for(let y=-20;y<=20;y++){const w=Math.round(Math.sqrt(410-y*y));R(g,D,a-w-1,gy-206+y,w*2+3,1)}for(let y=-18;y<=18;y++){const w=Math.round(Math.sqrt(340-y*y));R(g,y>8?'#b8741c':'#f2b632',a-w,gy-206+y,w*2+1,1)}R(g,'#fff6c8',a-10,gy-218,7,6);
       R(g,D,a-46,gy-140,92,34);R(g,'#fff',a-43,gy-137,86,28);R(g,'#d8232f',a-43,gy-137,86,3);R(g,'#d8232f',a-43,gy-112,86,3);g.fillStyle='#d8232f';g.font='700 13px "Pixelify Sans",monospace';g.textAlign='center';g.fillText('NORTH POLE',a,gy-118)}
     if(prac&&!lev.tut&&cp&&vis(cp.s.x)){const a=Math.round(cp.s.x-cam);R(g,D,a-1,gy-22,3,22);R(g,'#4fe0b0',a+2,gy-22,10,8)}}
+  if(mode=='dead'&&why){ // freeze frame: where he was, what he hit, and how far off each tap was
+    g.globalAlpha=.6;g.drawImage(sheet,0,0,FW,FH,PX-FW/2,Math.round(OY+s.y-FH/2-2),FW,FH);g.globalAlpha=1;
+    const h=why.hit,on=calm||t%.4<.26;if(h&&on){const a=h.x-cam,b=OY+h.y,z=h.r;for(const[c,w]of[[D,5],['#ff3b3b',3]]){R(g,c,a-z-(w>3),b-z-(w>3),z*2+(w>3)*2,w);R(g,c,a-z-(w>3),b+z-3-(w>3),z*2+(w>3)*2,w);R(g,c,a-z-(w>3),b-z-(w>3),w,z*2+(w>3)*2);R(g,c,a+z-3-(w>3),b-z-(w>3),w,z*2+(w>3)*2)}}
+    g.font='700 13px "Pixelify Sans",monospace';g.textAlign='center';for(const n of why.notes){const a=Math.round(n.x-cam),b=OY+Math.round(n.y??s.y+34),c=n.bad?'#ff6b5f':'#4fe0a0';if(a<-30)continue;
+      R(g,D,a-5,b-5,10,10);R(g,c,a-3,b-3,6,6);const w=Math.ceil(g.measureText(n.tag).width)+8,yy=b+(n.extra?10:14);R(g,D,a-w/2,yy,w,17);g.fillStyle=c;g.fillText(n.tag,a,yy+13)}}
   for(const b of bits)R(g,b.c,b.x-cam,b.y+OY,b.z,b.z);
   if(splash&&mode=='menu'){const z=H>=330?3:2,f=t%4>3.86?4:(t*5|0)%4,bob=calm?0:Math.sin(t*1.3)*7,tl=calm?0:Math.sin(t*1.3+1.2)*.035,x0=Math.round(W/2-FW*z/2),y0=Math.round(H*.56-FH*z/2+bob);
     for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,x0+i*z,y0+Math.round((i-FW/2)*z*tl),4*z,FH*z);
