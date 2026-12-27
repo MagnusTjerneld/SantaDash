@@ -1,5 +1,6 @@
 # Santa Dash, notes for Claude
 
+- The caves (T and B sections) must keep their original rhythm AND their place in the song, since the place decides the chords under the solo. `node tests/music.js` guards this.
 - Always horizontal and full screen. No upright mode.
 - Santa always flies; he must never look like he is running along the ground.
 - Core rule: he stays on the lines. Two lines: he moves between them. One line: gravity. No line: zigzag cave.

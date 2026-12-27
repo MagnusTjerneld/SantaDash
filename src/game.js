@@ -80,7 +80,7 @@ function note(i,at){const k=lev.key,c=chord(lev,i>>1),s=i&15; // i counts sixtee
 // Only a tap can play the solo. A tap a hair early waits for the beat, so it lands with the band.
 let played=0;
 function chime(j,early){const n=solo(lev,Math.round(lev.press[j]/lev.ppb*2)),at=ac.currentTime+(early>0&&early<.05?early:0);played++;
-  tone(n,at,.34,.2,'triangle');tone(n+12,at,.22,.08,'sine')}
+  tone(n,at,.3,.13,'triangle');tone(n+12,at,.18,.05,'sine')}
 // which chart tap is this one meant to be?
 function nearest(){let j=-1,b=.17;lev.press.forEach((q,i)=>{const d=Math.abs(q-s.x)/lev.speed;if(marks[i]==null&&d<b){b=d;j=i}});return[j,b]}
 // sounds straight from the finger, without waiting for the next frame, but only when the tap really moves him

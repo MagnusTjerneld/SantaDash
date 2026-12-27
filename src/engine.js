@@ -4,36 +4,39 @@
 // S switch: two altitudes, a tap sweeps him to the other one in half a beat
 // V gravity: one line, a tap leaps and gravity brings him back to it in exactly one beat
 // T / B zigzag: he climbs or dives at a fixed angle, a tap flips the direction
-const FIELD=312,STEP=1/120,BPM=150,COL=8,U=36,TB=60/BPM,DIP=100,V0=4*DIP/TB,GR=2*V0/TB,FV=256,OR=13,PR=26,LANE=[214,92],LINE=214,LT=22,EASE=24;
+const FIELD=312,STEP=1/120,BPM=150,COL=8,U=36,TB=60/BPM,DIP=100,V0=4*DIP/TB,GR=2*V0/TB,FV=205,OR=13,PR=26,LANE=[214,92],LINE=214,LT=22,EASE=24;
 const HB={l:-18,r:18,t:-10,b:12};
 // Charts: one letter per HALF beat, spaces ignored.
 //  S  . rest   t tap (the altitude he leaves gets blocked)   - the other altitude is blocked, stay   g bell in the other altitude
 //  V  . rest   x leap over a tower   X over a double   r leap over a whole row   o star in the air (tap it)   s ball overhead, stay down   g bell above
 //  T B  u climb   d dive   (a tap falls wherever the letter changes)
 const LEVELS=[
-{id:'first',sky:'first',song:'jingle',name:'First Flight',tag:'Hard',speed:320,key:0,gap:68,off:.62,chart:[
+{id:'first-2',sky:'first',song:'jingle',name:'First Flight',tag:'Hard',speed:320,key:0,gap:62,off:.62,chart:[
  ['S','........ t...t... t...t... t.-.t.-. t.t..... t.t.t.t. ....'],
- ['T','uu d uu dd u dd uuu dd uu ddd'],
- ['V','........ x...x... x...x... x.x..... s...x... ..g..... ro...... x.x.x... ....'],
+ ['V','........ x...x... x...x... x.x..... s...x...'],
+ ['T','uuu dd uuu dd u dd uuu ddd uu d uu dd uu ddd'],
+ ['V','..g..... ro...... x.x.x... .... ....'],
  ['S','........ t.t..... tt...... tt..tt.. t.-.t.-. ....g... ....t.t. t.t.....'],
- ['B','uu d u dd uu d uu ddd u d'],
- ['V','........ x.x.x... ro.o.... x.x..... x...s... ..g..... x.x.x... ....'],
+ ['B','uuu dd uuu ddd uuu dd u dd uuu ddd'],
+ ['V','.. ........ x.x.x... ro.o.... x.x..... x...s... ..g..... x.x.x... ....'],
  ['S','........ t.t.t.t. t.tt.t.. tt.tt.t. t.......']]},
-{id:'chimney',sky:'chimney',song:'jingle',name:'Present Rush',tag:'Harder',speed:350,key:-2,gap:64,off:.58,chart:[
+{id:'chimney-2',sky:'chimney',song:'jingle',name:'Present Rush',tag:'Harder',speed:350,key:-2,gap:58,off:.58,chart:[
  ['S','........ t.t.t.t. tt..tt.. t.-.t.-. t.tt.t.. ....g... ....t.t. tt.tt.t. t...'],
- ['T','uu d u d uu d u dd uu ddd uuu d u ddd'],
- ['V','........ x.x.x... X...x... ro.o.... x.X..... s...x.x. ro...... X...X... ....'],
+ ['V','........ x.x.x... X...x... ....'],
+ ['T','uuu dd u d uuu d u ddd uu d u d uu ddd uu d'],
+ ['V','........ ro.o.... x.X..... s...x.x. X...X... ....'],
  ['S','........ tt.t.t.. tt.tttt. t.-.t.-. tt.tt.tt .t.t.... tttt.... ....'],
- ['B','uuu d u dd uu d u d u ddd uu d u dd'],
- ['V','........ X.x.X... ro.o.o.. ..x.x... ..g..... s...X.x. ro.o.... x... ....'],
+ ['B','uuu d u dd uuu dd u d uu ddd uu d'],
+ ['V','...... ........ X.x.X... ro.o.o.. ..x.x... ..g..... s...X.x. ro.o.... x... ....'],
  ['S','........ t.tt.tt. t.t.tt.t .tttt.t. t.g..... t.t.t... t.......']]},
-{id:'aurora',sky:'aurora',song:'jingle',name:'Northern Lights',tag:'Brutal',speed:390,key:3,gap:60,off:.56,chart:[
+{id:'aurora-2',sky:'aurora',song:'jingle',name:'Northern Lights',tag:'Brutal',speed:390,key:3,gap:55,off:.56,chart:[
  ['S','........ t.tt.t.. tt.tt.tt .t.tttt. t.-.tt.. ....g... ....tttt .t.tt.t. ....'],
- ['T','uuu d u d u dd uu d u ddd uuu dd u d u dd'],
- ['V','........ X.x.X... x.X.x.X. ro.o.o.. ..X.X... s...X.X. ..g..... ro.o.... X.x.X...'],
+ ['V','........ X.x.X... x.X.x.X. ....'],
+ ['T','uu d uu d u dd uuu d u dd u d uu ddd u d u d uuu dd u d u dd u'],
+ ['V','........ ro.o.o.. ..X.X... s...X.X. ..g..... X.x.X...'],
  ['S','........ tttttt.. t.tt.tt. t.tttt.t t.-.t... tt.tt.t. t.t.t.tt .t...... ....'],
- ['B','uu d u d uu d u dd u d uu ddd uuu d u d u ddd'],
- ['V','........ X.X.X.x. ro.o.o.o .....X.. s...X.x. X.x.X... ..g..... X.X.X... ....'],
+ ['B','uuu d u dd u d uuu d u dd u d uu ddd u d u d u'],
+ ['V','.. ........ X.X.X.x. ro.o.o.o .....X.. s...X.x. X.x.X... ..g..... X.X.X... ....'],
  ['S','........ tt.tt.t. tttt.t.t .tttttt. t.tt.tt. tt.tt.tt tt......']]},
 // The tutorial. Third value: half beat where the guide stops and the move is repeated without it. Fourth: the caption.
 {id:'school',name:'Flight School',tut:true,sky:'school',song:'jingle',speed:285,key:0,tint:null,gap:78,off:.68,chart:[

@@ -21,6 +21,7 @@ A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good wit
 ```
 python3 build.py          # writes site/index.html
 node tests/levels.js      # checks that every level can be finished, and the room per tap
+node tests/music.js       # checks that caves and solo still match the original
 python3 tests/play.py     # a bot plays the real page (needs playwright)
 ```
 
