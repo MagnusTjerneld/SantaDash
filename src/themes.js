@@ -12,44 +12,14 @@ const LOOK={
 first:()=>({layers:RAW,ground:['#dfe9f8','#fff','#b9cbe6'],blocks:GIFT,tops:TREES,balls:ORB,post:['#d8232f','#fff'],vine:['#1f7a45','#4fc47a','#ffe07a'],stars:true,flake:'#fff',names:{}}),
 // Deck the Halls: inside the great hall, and the caves are chimneys
 chimney:once(()=>{
-  const T=720,wall=sprite(L,T,x=>{R(x,'#43192f',0,0,L,T);
-    for(let j=0;j<40;j++)for(let i=0;i<20;i++){const a=i*32+(j%2)*16,b=j*18;W3(x,'#50213a',a-2,b,5,1);W3(x,'#50213a',a-1,b-3,3,7);W3(x,'#5c2a43',a,b-1,1,3)}
-    R(x,'#2c1420',0,T-96,L,96);R(x,'#6b3d34',0,T-99,L,4);R(x,'#8a5443',0,T-99,L,1);for(let i=0;i<L;i+=40){R(x,'#3d1f28',i+5,T-86,30,72);R(x,'#4c2a30',i+5,T-86,30,2);R(x,'#22101a',i+5,T-16,30,2)}
-    for(const cx of[110,430]){const y=T-318,h=196,w=88; // tall windows, with the winter night outside
-      R(x,'#7a4a3c',cx-w/2-6,y+22,w+12,h);disc(x,'#7a4a3c',cx,y+38,50);
-      for(let j=0;j<h;j++){const k=j<38?Math.sqrt(44*44-(38-j)**2):44;if(k>0)R(x,j<70?'#14215a':j<130?'#1f3a7c':'#3560a0',cx-k,y+j,k*2,1)}
-      for(let i=0;i<16;i++)R(x,'#fff',cx-36+rnd()*72,y+22+rnd()*110,rnd()<.4?2:1,rnd()<.4?2:1);
-      for(let i=-44;i<44;i++){const q=Math.round(20+8*Math.sin(i/13+cx));R(x,'#c9dcf2',cx+i,y+h-q,1,q)}
-      for(const[a,q]of[[-22,34],[20,26]])for(let j=0;j<q;j++){const k=(j%9)*.7+j*.16;R(x,'#54789f',cx+a-k,y+h-14-q+j,k*2+1,1)}
-      R(x,'#7a4a3c',cx-2,y-4,4,h+4);for(const j of[62,116])R(x,'#7a4a3c',cx-44,y+j,88,3);R(x,'#9c6650',cx-52,y+h,104,6);R(x,'#7a4a3c',cx-46,y+h+6,92,3);
-      for(const d of[-1,1])for(let j=0;j<h+14;j++){const k=Math.round(20-9*Math.sin(Math.min(1,j/150)*Math.PI));for(let i=0;i<k;i++)R(x,i%6<2?'#6e1d30':i%6<4?'#8c2a3c':'#7b2335',d<0?cx-60+i:cx+59-i,y-2+j,1,1)}
-      R(x,'#c79a45',cx-66,y-8,132,4)}
-    for(const cx of[270,590]){ // paintings of the family: a snowman, and a reindeer
-      const y=T-262;R(x,'#a87c37',cx-30,y,60,74);R(x,'#d9b25d',cx-30,y,60,2);R(x,'#23405e',cx-25,y+5,50,64);R(x,'#b9cde4',cx-25,y+52,50,17);
-      if(cx<300){disc(x,'#dfe9f5',cx,y+50,13);disc(x,'#dfe9f5',cx,y+30,9);R(x,D,cx-4,y+27,2,2);R(x,D,cx+3,y+27,2,2);R(x,'#d98236',cx,y+30,6,2);R(x,'#7a2433',cx-8,y+38,16,3);R(x,D,cx-8,y+20,16,2);R(x,D,cx-5,y+11,10,9)}
-      else{R(x,'#7d5138',cx-7,y+26,14,22);R(x,'#7d5138',cx-10,y+48,22,14);R(x,'#c0303a',cx-3,y+43,6,5);R(x,D,cx-5,y+32,2,3);R(x,D,cx+3,y+32,2,3);for(const d of[-1,1]){R(x,'#caa36f',cx+d*8-1,y+12,2,15);R(x,'#caa36f',cx+(d<0?-14:8),y+17,6,2)}}}
-    for(const cx of[270,590])R(x,'#43192f80',cx-30,T-262,60,74);
-    swag(x,T-352,8,22,'#b3263a')});
-  const mid=sprite(L,250,x=>{const B=250;
-    { // the fireplace
-      const a=60;R(x,'#5a3a3a',a,B-104,140,104);for(let j=0;j<9;j++)for(let i=0;i<8;i++)R(x,(i*3+j*5)%4?'#7a4a44':'#694040',a+1+i*18-(j%2)*9+(i==0&&j%2?9:0),B-103+j*12,i==0&&j%2?8:Math.min(17,139-(i*18-(j%2)*9)),11);
-      R(x,'#1a0d14',a+34,B-66,72,66);for(let i=-34;i<=34;i++){const h=Math.round((26+9*Math.sin(i*.55)+7*Math.sin(i*1.3))*(1-Math.abs(i)/42));R(x,'#c9402a',a+70+i,B-8-h,1,h);R(x,'#f08a34',a+70+i,B-8-h*.7,1,h*.7);R(x,'#ffd977',a+70+i,B-8-h*.4,1,h*.4)}R(x,'#4a2a24',a+44,B-10,52,7);
-      R(x,'#96604a',a-8,B-114,156,10);R(x,'#b87c5c',a-8,B-114,156,2);for(let i=0;i<150;i+=3)R(x,i%6?'#1d5a3f':'#2f7c55',a-5+i,B-119+(i%9?0:2),4,7);
-      ['#a82a38','#2c7550','#a82a38','#c79a45'].forEach((c,i)=>{const X=a+12+i*32;R(x,c,X,B-104,9,18);R(x,c,X,B-90,15,8);R(x,'#dfe3ec',X-1,B-105,11,5)});
-      for(const X of[a+4,a+132]){R(x,'#e8dcc4',X,B-132,4,13);R(x,'#ffe58a',X,B-138,4,5)}}
-    pine(x,330,B-12,205,'#1c5a48','#164a3e',0);for(let k=0;k<44;k++){const v=.1+k/44*.86,q=330+Math.sin(k*2.4)*v*205*.29;R(x,['#c04a4a','#d9b25d','#5a93c4','#dfe3ec'][k%4],q,B-217+v*205,k%3?3:5,k%3?3:5)}R(x,'#e8c25a',325,B-226,11,4);R(x,'#e8c25a',328,B-230,5,12);R(x,'#7a2433',310,B-14,42,14);
-    for(const[a,w,h,c,r]of[[272,30,22,'#40608f','#d9b25d'],[366,26,28,'#7a3f7c','#dfe3ec'],[394,22,16,'#35704f','#c04a4a']]){R(x,c,a,B-h,w,h);R(x,r,a+w/2-2,B-h,4,h);R(x,'#ffffff30',a,B-h,w,2)}
-    { // grandfather clock
-      const a=500;R(x,'#4f2b28',a,B-172,44,172);R(x,'#6b3d34',a+3,B-168,38,164);R(x,'#4f2b28',a+8,B-112,28,76);R(x,'#c79a45',a+21,B-108,2,46);disc(x,'#d9b25d',a+22,B-58,7);disc(x,'#e8dcc4',a+22,B-144,15);R(x,D,a+21,B-155,2,12);R(x,D,a+22,B-145,8,2);tri(x,'#4f2b28',a+22,B-186,15,1.6)}
-    { // a chair to fall asleep in
-      const a=572;W3(x,'#2f5548',a,B-62,34,58);W3(x,'#3d6b5a',a+3,B-59,28,30);W3(x,'#264539',a-8,B-34,12,30);W3(x,'#264539',a+30,B-34,12,30);W3(x,'#477a67',a+3,B-28,28,9)}});
-  const rail=sprite(L,40,x=>{for(let i=0;i<L;i+=16){R(x,'#331a22',i+5,8,5,32);R(x,'#4a2830',i+5,8,2,32);R(x,'#4a2830',i+4,20,7,5)}R(x,'#55302f',0,4,L,5);R(x,'#7a4a3c',0,4,L,1);for(let i=0;i<L;i++){const u=(i%80)/80,q=6+Math.round(40*u*(1-u));if(i%2==0)R(x,i%4?'#1d5a3f':'#174a35',i,q,3,5)}});
+  const out=hallOut(),wall=hallWall(),room=hallRoom(),fires=FIRES(),deck=hallFloor(),warm=glowPool(150,[255,140,60],.34),lamp=glowPool(60,[255,190,110],.26);
   const nut=v=>sprite(34,46,x=>{const c=['#c9242f','#2f62c4','#23834b'][v],d=['#8a1230','#1b3a86','#125031'][v]; // nutcrackers on guard
     R(x,D,10,0,14,46);R(x,D,7,17,20,16);R(x,'#22202e',11,1,12,8);R(x,'#ffe07a',11,7,12,2);R(x,'#ffe07a',16,3,2,3);R(x,'#ffd9b8',12,9,10,8);R(x,D,13,11,2,2);R(x,D,19,11,2,2);R(x,'#fff',13,14,8,4);R(x,D,15,15,4,1);R(x,c,8,18,18,13);R(x,d,20,18,6,13);R(x,'#ffe07a',8,18,4,2);R(x,'#ffe07a',22,18,4,2);R(x,'#ffe07a',16,20,2,9);R(x,'#fff',11,29,12,2);R(x,'#f4f4fa',11,31,5,9);R(x,'#cfd4e6',18,31,5,9);R(x,'#22202e',11,40,5,5);R(x,'#22202e',18,40,5,5)});
-  return{layers:[{f:.1,i:wall},{f:.26,i:mid},{f:.55,i:rail}],blocks:GIFT,tops:[0,1,2].map(nut),balls:ORB,stars:false,flake:'#ffd98a',dust:true,
-    floor:(gy,cam)=>{R(g,'#6e4030',-5,gy,W+10,H);R(g,D,-5,gy,W+10,2);R(g,'#b3263a',-5,gy+2,W+10,18);R(g,'#e0525a',-5,gy+2,W+10,2);R(g,'#ffd257',-5,gy+19,W+10,2);
-      for(let y=gy+30,r=0;y<H;y+=11,r++){R(g,'#54302a',-5,y,W+10,1);for(let q=Math.floor((cam+r*37)/90);q*90-r*37<cam+W;q++)R(g,'#54302a',q*90-r*37-cam,y-10,1,10)}},
-    wall:sprite(64,96,x=>{R(x,'#381b26',0,0,64,96);for(let j=0;j<8;j++)for(let i=-1;i<2;i++){const a=i*32+(j%2)*16,c=['#7d3a34','#8a4338','#733330'][(i+j*2+4)%3];R(x,c,a+1,j*12+1,30,10);R(x,'#a0574a',a+1,j*12+1,30,2);R(x,'#6e2f2e',a+1,j*12+9,30,2)}}),
+  return{layers:[{f:.03,i:out,snow:true},{f:.12,i:wall},{f:.3,i:room.img,fx:(a,y,beat,pulse)=>{const b=y+250,[fx,fy]=room.fire; // the fire burns, and the tree lights take turns on the beat
+      g.drawImage(fires[(calm?0:t*9|0)%6],a+fx-42,b-64);g.globalCompositeOperation='lighter';const w=calm?0:Math.sin(t*11)*.06+Math.sin(t*17)*.05;g.globalAlpha=.85+w;g.drawImage(warm,a+fx-150,b-30-150);g.globalAlpha=1;g.drawImage(lamp,a+455-60,b-68-60);g.globalCompositeOperation='source-over';
+      const k=Math.floor(beat);for(const[X,Y,n]of room.bulbs)if((n+k)%2==0)R(g,['#ff7a70','#ffdf80','#8fd0ff','#ffffff'][n],a+X,b-1-Y-1,2,2)}}],blocks:GIFT,tops:[0,1,2].map(nut),balls:ORB,stars:false,flake:'#ffd98a',dust:true,
+    floor:(gy,cam)=>{for(let a=-Math.floor((cam%128+128)%128);a<W;a+=128)for(let y=gy;y<H;y+=y==gy?96:72)g.drawImage(deck,0,y==gy?0:24,128,y==gy?96:72,a,y,128,y==gy?96:72);R(g,D,-5,gy,W+10,1)},
+    wall:hallBrick(),
     rim:sprite(64,13,x=>{R(x,D,0,0,64,13);for(let i=0;i<64;i+=32){R(x,'#ece0c8',i+1,2,30,9);R(x,'#fffaf0',i+1,2,30,2);R(x,'#b9a88c',i+1,9,30,2)}}),
     post:['#ece0c8','#b9a88c'],vine:['#b3263a','#ff7a6e','#ffe07a'],names:{'the cave wall':'the chimney','the garland':'the garland'}}}),
 // God Rest Ye Merry: the frozen north, icebergs in a black sea under the big lights

@@ -4,7 +4,7 @@ root = pathlib.Path(__file__).parent
 src, site = root / "src", root / "site"
 read = lambda n: (src / n).read_text(encoding="utf-8")
 sheet = base64.b64encode((src / "super-santa-sheet.png").read_bytes()).decode()
-game = read("game.js").replace("/*THEMES*/", read("themes.js")).replace("/*ART*/", read("scenery.js") + read("logo.js")).replace("@@SHEET@@", "data:image/png;base64," + sheet)
+game = read("game.js").replace("/*THEMES*/", read("themes.js").replace("const LOOK={", read("hall.js") + "const LOOK={", 1)).replace("/*ART*/", read("scenery.js") + read("logo.js")).replace("@@SHEET@@", "data:image/png;base64," + sheet)
 app = """<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14224f">

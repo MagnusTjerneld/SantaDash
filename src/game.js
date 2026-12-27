@@ -233,7 +233,8 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
     if(q.b)STAR.forEach((r,j)=>{for(let i=0;i<9;i++)if(r[i]=='#')g.fillRect(a+i,y+j,1,1)});else g.fillRect(a,y,q.p>4?2:1,q.p>4?2:1)}
   // northern lights
   const nt=calm?0:t;curtain.forEach((c,n)=>{for(let a=0;a<W;a+=3){const u=a+cam*.04+n*170,y=gy*(.2+n*.13)+Math.sin(u/70+nt*.35+n)*22+Math.sin(u/23-nt*.5)*7,h=70+Math.sin(u/31+nt*.8+n*2)*26+pulse*8;g.globalAlpha=.55+.45*Math.sin(u/47+nt*.6+n*3);if(g.globalAlpha>.05)g.drawImage(c,0,0,1,90,a,Math.round(y-h*.6),3,Math.round(h))}});g.globalAlpha=1;
-  for(const l of layers){const y=l.up?gy-l.up:gy-l.img.height+(l.glow?6:0);for(let a=-Math.floor(((cam*l.f)%L+L)%L);a<W;a+=L)g.drawImage(l.img,a,y)}
+  for(const l of layers){const y=l.up?gy-l.up:gy-l.img.height+(l.glow?6:0),w=l.img.width;for(let a=-Math.floor(((cam*l.f)%w+w)%w);a<W;a+=w){g.drawImage(l.img,a,y);l.fx?.(a,y,beat,pulse)}
+    if(l.snow)for(const q of stars){const v=8+q.p*4,X=((q.x*1.6-cam*.05-t*v*.4)%W+W)%W,Y=((q.y*900+(calm?0:t*v))%330+330)%330;R(g,'#c4d4f0',X,gy-330+Y,q.p>4?2:1,q.p>4?2:1)}}
   if(look.floor)look.floor(gy,cam);else{const[ga,gb,gc]=look.ground;
   // snowy ground with a string of lights that blinks on the beat
   R(g,ga,-5,gy,W+10,H);R(g,D,-5,gy,W+10,2);R(g,gb,-5,gy+2,W+10,5);
@@ -293,6 +294,8 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
   for(const f of flakes)if(!look.dust||f.z<1)R(g,look.flake,f.x,f.y,f.z>1.15?2:1,f.z>1.15?2:1);
   g.setTransform(1,0,0,1,0,0);if(mode!='menu'){const q=pct();if($('pc').textContent!=q+'%')$('pc').textContent=q+'%';$('fill').style.width=Math.min(100,s.x/lev.w*100)+'%'}}
 size();addEventListener('resize',size);menu();
+// the great hall takes a moment to paint, so do it while the menu is up
+(self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>LOOK.chimney(),{timeout:4000});
 let p0=0;function loop(n){update(Math.min((n-p0)/1000||0,.05));p0=n;draw();requestAnimationFrame(loop)}
 sheet.decode().then(()=>requestAnimationFrame(loop));
 if(location.protocol=='file:')self.__dbg={LEVELS,x:()=>[s.x,mode,s.act],played:()=>[played,lev.press.length,ac?.state],frame:(i,b)=>{ // fly the reference run to beat b and freeze there
