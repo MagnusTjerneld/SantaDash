@@ -66,20 +66,27 @@ function audio(){if(ac)return ac.resume();try{ac=new(self.AudioContext||webkitAu
 function tone(n,at,d,v,type='square',to){const o=ac.createOscillator(),a=ac.createGain(),f=440*2**((n-69)/12);o.type=type;o.frequency.setValueAtTime(f,at);if(to)o.frequency.exponentialRampToValueAtTime(to,at+d);
   a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.0008,at+d);o.connect(a).connect(out);o.start(at);o.stop(at+d)}
 function hiss(at,d,v,f){const s=ac.createBufferSource(),a=ac.createGain(),b=ac.createBiquadFilter();s.buffer=noise;b.type='highpass';b.frequency.value=f;a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.0008,at+d);s.connect(b).connect(a).connect(out);s.start(at);s.stop(at+d)}
-const PIT={C:72,D:74,E:76,F:77,G:79},ROOT={C:[36,0,4,7],F:[41,0,4,7],D:[38,0,4,7],G:[43,0,4,7]};
+const PIT={C:72,D:74,E:76,F:77,G:79},ROOT={C:[36,0,4,7],F:[41,0,4,7],d:[38,0,3,7],G:[43,0,4,7]};
 const song=l=>SONGS[l.song||l.id];
 // chord and tune note for half beat h; the tune waits two bars, the chords do not
 const chord=(l,h)=>{const S=song(l).harm;return ROOT[S[(h>>3)%S.length]]};
 const tune=(l,h)=>{const S=song(l).tune;return h<16?0:PIT[S[(h-16)%S.length]]};
-// the solo: the sparkling line over the tune, one note per tap
-const solo=(l,h)=>{const c=chord(l,h);return c[0]+48+l.key+c[1+h%3]};
+// the solo: the sparkling line over the tune, one note per tap. It walks through the chord, and gives way to the tune:
+// never a semitone from it, seconds and sevenths only as a last resort, and no needless repeats
+const under=(l,h)=>{for(let k=h;k>h-5&&k>=16;k--){const t=tune(l,k);if(t)return t}return 0};
+function soloLine(l){let prev=0;return l.press.map(x=>{const h=Math.round(x/l.ppb*2),c=chord(l,h),t=under(l,h),t2=tune(l,h+1);let best=null;
+  for(let i=0;i<3;i++){const n=c[0]+48+c[1+(h+i)%3],gap=q=>((n-q)%12+12)%12;let bad=i*.5+(n==prev?1.6:0);
+    if(t)bad+={1:99,11:99,2:3,10:3,6:1.5}[gap(t)]||0;if(t2&&[1,11].includes(gap(t2)))bad+=4;
+    if(!best||bad<best[0])best=[bad,n]}
+  prev=best[1];return best[1]+l.key})}
+for(const l of LEVELS)l.notes=soloLine(l);
 function note(i,at){const k=lev.key,c=chord(lev,i>>1),s=i&15; // i counts sixteenths, 16 to a bar
   if(s%4==0)tone(50,at,.13,.55,'sine',42);if(s%8==4&&i>=32)hiss(at,.12,.2,1500);if(s%2==0){hiss(at,.05,.13,8500);tone(103,at,.04,.012)}
   if(s%2==0)tone(c[0]+k+(s%4?12:0),at,.17,.2,'sawtooth');tone(c[0]+24+k+c[1+i%3]+(s%8>5?12:0),at,.08,.035);
   const m=i%2==0&&tune(lev,i>>1);if(m)tone(m+k,at,.24,.09)}
 // Only a tap can play the solo. A tap a hair early waits for the beat, so it lands with the band.
 let played=0;
-function chime(j,early){const n=solo(lev,Math.round(lev.press[j]/lev.ppb*2)),at=ac.currentTime+(early>0&&early<.05?early:0);played++;
+function chime(j,early){const n=lev.notes[j],at=ac.currentTime+(early>0&&early<.05?early:0);played++;
   tone(n,at,.3,.13,'triangle');tone(n+12,at,.18,.05,'sine')}
 // which chart tap is this one meant to be?
 function nearest(){let j=-1,b=.17;lev.press.forEach((q,i)=>{const d=Math.abs(q-s.x)/lev.speed;if(marks[i]==null&&d<b){b=d;j=i}});return[j,b]}

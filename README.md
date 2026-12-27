@@ -46,7 +46,8 @@ A chart has one letter per half beat at 150 BPM, so 8 letters make a bar. The le
 ## Music
 
 - Backing, lead and solo are synthesised in the browser. The tune is Jingle Bells (J. Pierpont, 1857, public domain).
-- **The chords deliberately run two bars ahead of the tune.** That is what gives the sevenths and suspensions. Aligning them makes it sound flat; it was tried and reverted.
+- **The chords deliberately run two bars ahead of the tune.** That is what gives the sevenths and suspensions. Aligning them makes it sound flat; it was tried and reverted. The one exception is "Oh what fun it is to ride in a one horse open sleigh", which is Dm, G, C, G: the original D major put F sharp against the F in the tune.
+- The solo walks through the chord and gives way to the tune: `soloLine` in `src/game.js` picks a chord note that is consonant with the tune note sounding under it.
 - The solo only sounds when the player taps. A tap up to 50 ms early waits for the beat.
 
 ## Archive

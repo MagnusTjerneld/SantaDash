@@ -51,7 +51,8 @@ const LEVELS=[
  ['T','uuuudddd uudduudd uuuudddd uudduudd',16,'No line: tap to turn'],
  ['S','........ t...t... t.-.t... ....g... ....t.t. ........',0,'On your own. Bells are extra']]}];
 // The chords run two bars ahead of the tune on purpose: F lands under the third phrase, G under the F, and that gives the sevenths and suspensions.
-const SONGS={jingle:{tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',harm:'CCCCFCDGCCCCFCGC'}};
+// Under "Oh what fun it is to ride in a one horse open sleigh" they are Dm, G, C, G (small d is D minor), so nothing grinds against the F in the tune.
+const SONGS={jingle:{tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',harm:'CCCCFCdGCGCCFCGC'}};
 const reset=()=>({x:0,y:LANE[0],mode:'S',lane:0,y0:LANE[0],y1:LANE[0],u:99,off:0,v:0,dir:-1,sec:0,ring:-1,buf:0,act:''});
 const smooth=f=>f>=1?1:f*f*(3-2*f);
 // one 1/120 s step; returns true when he crashes. s.act tells the page what the tap did
