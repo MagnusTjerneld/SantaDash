@@ -14,7 +14,7 @@ Santa stays on the lines.
 | One gold line | He leaps, and gravity brings him back in exactly one beat. Tap a star in the air to leap again |
 | No line (caves) | He zigzags: a tap flips between climbing and diving |
 
-A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good within 85 ms.
+A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good within 85 ms. A Good tap can never crash him; Early, Late and missed taps can.
 
 ## Run it
 
@@ -22,6 +22,7 @@ A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good wit
 python3 build.py          # writes site/index.html
 node tests/levels.js      # checks that every level can be finished, and the room per tap
 node tests/music.js       # checks that every tap is on a natural note value, and that band and solo are unchanged
+node tests/fair.js        # checks that a run with only Good taps never crashes
 python3 tests/play.py     # a bot plays the real page (needs playwright)
 ```
 
@@ -45,8 +46,8 @@ A chart has one letter per half beat at 150 BPM, so 8 letters make a bar. The le
 
 ## Music
 
-- Backing, lead and solo are synthesised in the browser. The tune is Jingle Bells (J. Pierpont, 1857, public domain).
-- **The chords deliberately run two bars ahead of the tune.** That is what gives the sevenths and suspensions. Aligning them makes it sound flat; it was tried and reverted. The one exception is "Oh what fun it is to ride in a one horse open sleigh", which is Dm, G, C, G: the original D major put F sharp against the F in the tune.
+- Backing, lead and solo are synthesised in the browser. All tunes are public domain carols: Jingle Bells, Deck the Halls and God Rest Ye Merry Gentlemen.
+- `SONGS` in `src/engine.js` holds each carol: one letter per 1/8 for the tune, one chord per beat for the harmony.
 - The solo walks through the chord and gives way to the tune: `soloLine` in `src/game.js` picks a chord note that is consonant with the tune note sounding under it.
 - The solo only sounds when the player taps. A tap up to 50 ms early waits for the beat.
 

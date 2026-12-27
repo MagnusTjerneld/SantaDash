@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check that every level can be finished
         run: node tests/levels.js
+      - name: Check that a Good tap never crashes
+        run: node tests/fair.js
       - name: Check that every tap is musical
         run: node tests/music.js
       - name: Build

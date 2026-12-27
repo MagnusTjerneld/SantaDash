@@ -2,6 +2,8 @@
 
 - Musicians should enjoy it. Every tap lands on a beat, or on the "and" right after a tap on the beat (whole, half, quarter, paired eighth notes). No dotted gaps, no lone off-beats. Sections start on beat 1 and follow the song's four-bar phrases. `node tests/music.js` guards this.
 - Every solo note must be right with the tune: a chord note, never a semitone from the tune note under it. `node tests/music.js` guards this too.
+- A run with only Good or Perfect taps must never crash. After such a tap he eases back onto the ideal flight (`catchTap` in `src/engine.js`). `node tests/fair.js` guards this.
+- Each level has its own carol: Jingle Bells, Deck the Halls, God Rest Ye Merry Gentlemen. Flight School uses Jingle Bells.
 - Write level charts in `tools/compose.py`, not by hand in the engine.
 - Always horizontal and full screen. No upright mode.
 - Santa always flies; he must never look like he is running along the ground.

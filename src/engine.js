@@ -21,28 +21,26 @@ const LEVELS=[
  ['B','uuuudddd uudduuuu dddduuuu dduudddd'],
  ['V','....x... x.x.x.x. ro..ro.. x...x.g.'],
  ['S','ttt.ttt. t.t.t.-. ttt.ttt. t.t.t... t....... ........']]},
-{id:'chimney-3',sky:'chimney',song:'jingle',name:'Present Rush',tag:'Harder',speed:350,key:-2,gap:58,off:.58,chart:[
- ['S','........ ........ t.t.t.-. ttt.t.-. t.t.t.t. ttttt...'],
+{id:'chimney-4',sky:'chimney',song:'deck',name:'Present Rush',tag:'Harder',speed:350,key:-2,gap:58,off:.58,chart:[
+ ['S','........ ........ t.t.t.t. t.t.t.t. ttttt.-. t.t.t...'],
  ['V','x.x.x.x. ro..x.x. x.x.x.x. ro..x.g.'],
  ['T','uuuudduu dduudduu dduudddd uudduudd'],
- ['S','....ttt. ttt.ttt. ttt.t.-. ttttt...'],
+ ['S','....t.t. t.t.t.t. ttttt.-. t.t.t...'],
  ['V','ro..ro.. x.x.x.x. ro..ro.. x.g.x.g.'],
- ['S','ttt.ttt. ttt.ttt. ttttt.t. t.-.t...'],
+ ['S','ttt.ttt. t.t.t.t. ttttt.-. t.t.t...'],
  ['B','uuuudduu dudduduu dduudddd uduududd'],
- ['V','....x.x. ro..x.x. x.x.x.x. ro..ro..'],
- ['S','ttttt.t. ttttt.t. ttttttt. t.t.t... t....... ........']]},
-{id:'aurora-3',sky:'aurora',song:'jingle',name:'Northern Lights',tag:'Brutal',speed:390,key:3,gap:55,off:.56,chart:[
- ['S','........ ........ ttt.ttt. ttttt.t. ttt.ttt. ttttt.t.'],
- ['V','x.x.x.x. ro..ro.. x.x.x.x. ro..x.x.'],
+ ['S','....ttt. t.t.t.t. ttttt.-. t.t.t... t....... ........']]},
+{id:'aurora-4',sky:'aurora',song:'godrest',name:'Northern Lights',tag:'Brutal',speed:390,key:3,gap:58,off:.56,chart:[
+ ['S','........ ........ t.t.t.t. t.t.t.t. t.t.t.t. t.-.t...'],
+ ['V','x.x.x.x. ro..ro.. x.x.x.x. ro..x.g.'],
  ['T','uuuududd uduududd ududuudd uduududd'],
- ['S','....ttt. ttttttt. ttt.ttt. ttttt.t.'],
- ['V','ro..ro.. x.x.ro.. ro..ro.. x.g.x.g.'],
- ['S','ttttttt. ttt.ttt. ttttttt. t.t.t.t.'],
+ ['S','....t.t. ttt.ttt. t.t.t.t. t.-.t...'],
+ ['V','ro..ro.. x.x.ro.. ro..ro.. x...x.g.'],
  ['B','uuuududd uduududd uduudddd uduududd'],
  ['V','....x.x. ro..ro.. x.x.x.x. ro..x.g.'],
- ['S','ttttt.t. ttttttt. ttttt.t. ttttttt.'],
+ ['S','t.t.t.t. ttttt.t. ttt.ttt. t.-.t...'],
  ['T','uuuududd ududuudd uduududd ududuudd'],
- ['S','....ttt. ttttttt. ttttttt. ttttttt. t....... ........']]},
+ ['S','....ttt. ttt.ttt. ttttt.t. t.t.t... t....... ........']]},
 // The tutorial. Third value: half beat where the guide stops and the move is repeated without it. Fourth: the caption.
 {id:'school',name:'Flight School',tut:true,sky:'school',song:'jingle',speed:285,key:0,tint:null,gap:78,off:.68,chart:[
  ['S','........ t....... t....... t...t... ........ t...t... t.t.....',40,'Two lines: tap to move between them'],
@@ -50,16 +48,32 @@ const LEVELS=[
  ['V','........ ro...... ro...... ........ ro...... ro..ro..',32,'Tap the star to leap again'],
  ['T','uuuudddd uudduudd uuuudddd uudduudd',16,'No line: tap to turn'],
  ['S','........ t...t... t.-.t... ....g... ....t.t. ........',0,'On your own. Bells are extra']]}];
-// The chords run two bars ahead of the tune on purpose: F lands under the third phrase, G under the F, and that gives the sevenths and suspensions.
-// Under "Oh what fun it is to ride in a one horse open sleigh" they are Dm, G, C, G (small d is D minor), so nothing grinds against the F in the tune.
-const SONGS={jingle:{tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',harm:'CCCCFCdGCGCCFCGC'}};
-const reset=()=>({x:0,y:LANE[0],mode:'S',lane:0,y0:LANE[0],y1:LANE[0],u:99,off:0,v:0,dir:-1,sec:0,ring:-1,buf:0,act:''});
+// The carols: one letter per 1/8 in the tune, one chord per beat in the harmony (small letters are minor chords there).
+// Every tune note belongs to its chord or passes between two that do. Both start after two bars of intro.
+const SONGS={
+ jingle:{title:'Jingle Bells',tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',
+  harm:'CCCCCCCCFFFFCCCCddddGGGGCCCCGGGGCCCCCCCCFFFFCCCCGGGGCCCCCCCCCCCC'},
+ deck:{title:'Deck the Halls',tune:'G..FE.D.C.D.E.C.DEFDE..DC.b.C...G..FE.D.C.D.E.C.DEFDE..DC.b.C...D..EF.D.E..FG.D.EfG.ABc.B.A.G...G..FE.D.C.D.E.C.AAAAG..FE.D.C...',
+  harm:'CCCGaaCCGGCCCGCCCCCGaaCCGGCCCGCCGGGGCCCGeeDDGDGGCCCGaaCCFFCCCGCC'},
+ godrest:{title:'God Rest Ye Merry',tune:'a.E.E.D.C.b.a.g.a.b.C.D.E.....a.a.E.E.D.C.b.a.g.a.b.C.D.E.....E.F.D.E.F.G.A.E.D.C.a.b.C.D...C.D.E...F.E.E.D.C.b.a...Cba.D...C.D.E.F.G.A.E.D.C.b.a.............a.',
+  harm:'aaadCGaGFGadEEEaaaadCGaGFGadEEEEddCFCFCGaFGCGGaGCCFCaGFEaaaaddaGCdCFaGFEaaaaaaaa'}};
+const GOOD=.085; // seconds: a tap this close to the beat is Good, and a Good tap can never crash him
+const reset=()=>({x:0,y:LANE[0],mode:'S',lane:0,y0:LANE[0],y1:LANE[0],u:99,off:0,v:0,dir:-1,sec:0,ring:-1,buf:0,act:'',np:0,on:false,lead:0,err:0});
 const smooth=f=>f>=1?1:f*f*(3-2*f);
 // one 1/120 s step; returns true when he crashes. s.act tells the page what the tap did
-function step1(l,s,tap){s.x+=l.speed*STEP;s.act='';
-  while(l.secs[s.sec+1]&&s.x>=l.secs[s.sec+1].x){const q=l.secs[++s.sec];s.act='portal';s.mode=q.m;s.y0=s.y;s.u=0;s.off=s.v=0;s.buf=0;
+// Follow the perfect flight: after a tap within GOOD he starts his move at once and eases into the timing the level was built for.
+const FIELDS=['lane','y0','y1','u','off','v','dir','ring'];
+const letGo=(l,s)=>{const r=l.ref[Math.max(0,Math.min(l.ref.length-1,l.at[s.np]??1e9,Math.round(s.x/l.speed/STEP)+Math.round(s.lead)))];for(const f of FIELDS)s[f]=r[f];s.on=false;s.buf=0};
+function catchTap(l,s){const i=Math.round(s.x/l.speed/STEP);let j=-1,b=GOOD/STEP+.01;for(let k=s.np;k<l.at.length&&l.at[k]<=i+b;k++)if(Math.abs(l.at[k]-i)<b){b=Math.abs(l.at[k]-i);j=k}
+  if(j<0)return false;const r=l.ref[l.at[j]];if(!s.on&&s.mode==r.mode&&(s.mode=='S'&&s.lane!=r.lane||s.mode=='Z'&&s.dir!=r.dir))return false;
+  s.on=true;s.lead=l.at[j]-i;s.err=s.y-r.y;s.np=j+1;s.act=l.kind[j];return true}
+function step1(l,s,tap){const caught=tap&&l.ref&&catchTap(l,s),did=caught?s.act:'';if(caught)tap=false;else if(tap&&s.on)letGo(l,s);
+  s.x+=l.speed*STEP;s.act=did;if(l.ref)while(s.np<l.at.length&&l.at[s.np]<s.x/l.speed/STEP-GOOD/STEP-1)s.np++;
+  while(l.secs[s.sec+1]&&s.x>=l.secs[s.sec+1].x){const q=l.secs[++s.sec];if(!did)s.act='portal';s.mode=q.m;s.y0=s.y;s.u=0;s.off=s.v=0;s.buf=0;
     if(q.m=='S'){s.lane=0;s.y1=LANE[0]}if(q.m!='Z'&&Math.abs(s.y-LANE[0])<3){s.y=s.y0=LANE[0];s.u=99}if(q.m=='V')s.y1=LINE;if(q.m=='Z')s.dir=q.dir}
-  if(s.mode=='Z'){if(tap){s.dir*=-1;s.act='flip'}s.y=Math.max(-HB.t,Math.min(FIELD-HB.b,s.y+s.dir*FV*STEP))}
+  if(s.on){s.lead-=Math.sign(s.lead)*Math.min(Math.abs(s.lead),.5);s.err*=.86;const k=Math.round(s.x/l.speed/STEP)+Math.round(s.lead);
+    if(k>(l.at[s.np]??1e9)||k>=l.ref.length)letGo(l,s);else s.y=l.ref[Math.max(0,k)].y+s.err}
+  if(s.on);else if(s.mode=='Z'){if(tap){s.dir*=-1;s.act='flip'}s.y=Math.max(-HB.t,Math.min(FIELD-HB.b,s.y+s.dir*FV*STEP))}
   else if(s.mode=='S'){
     if(s.u>=LT&&(tap||s.buf>0)){s.lane^=1;s.y0=s.y;s.y1=LANE[s.lane];s.u=0;s.buf=0;s.act='switch'}else if(tap)s.buf=13; // a tap just before he arrives still counts
     s.buf--;if(s.u<LT){s.u++;s.y=s.y0+(s.y1-s.y0)*smooth(s.u/LT)}}
@@ -69,13 +83,13 @@ function step1(l,s,tap){s.x+=l.speed*STEP;s.act='';
     s.u++;s.y=s.y0+(s.y1-s.y0)*smooth(s.u/EASE)-s.off}
   const L=s.x+HB.l,R=s.x+HB.r,T=s.y+HB.t,D=s.y+HB.b;
   if(s.mode=='Z')for(let k=Math.floor(L/COL);k<=Math.floor(R/COL);k++){const c=l.cols.get(k);if(c&&(T<c[0]||D>c[1]))return true}
-  for(const q of l.tw){const y=FIELD-q.n*U;if(q.x+17>L&&q.x-17<R&&D>y||q.x+6>L&&q.x-6<R&&D>y-24)return true}
+  for(const q of l.tw){const y=FIELD-q.n*U;if(q.x+14>L&&q.x-14<R&&D>y||q.x+6>L&&q.x-6<R&&D>y-24)return true}
   for(const o of l.o){const dx=o.x-Math.max(L,Math.min(o.x,R)),dy=o.y-Math.max(T,Math.min(o.y,D));if(dx*dx+dy*dy<OR*OR)return true}
   return false}
 const grab=(p,s)=>{const dx=p.x-Math.max(s.x+HB.l,Math.min(p.x,s.x+HB.r)),dy=p.y-Math.max(s.y+HB.t,Math.min(p.y,s.y+HB.b));return dx*dx+dy*dy<PR*PR};
 // A perfect player flies each chart once, and the level is built around that flight. So every level is on the beat and can be beaten.
 function compile(l){const b=l.ppb=l.speed*TB,hb=b/2;Object.assign(l,{tw:[],rings:[],o:[],cols:new Map(),secs:[],cps:[],press:[],pressY:[],path:[],p:[],err:[]});
-  const s=reset();let n=0,field=0;
+  const s=reset(),ref=[{...s}],at=[],kind=[];l.ref=null;let n=0,field=0;
   // wreaths first. Between the line moves they stand a little before the bar, so a tap just ahead of the one counts in the new section
   {let h=0,was='';for(const[t,str,guide=0,cap='']of l.chart){const c=str.replace(/\s/g,''),zig=t=='T'||t=='B',lead=h&&!zig&&was=='line'?14*STEP*l.speed:0;
     l.secs.push({x:h*hb-lead,hb:h,m:zig?'Z':t,t,y:0,dir:c[0]=='d'?1:-1,cap,guide:(h+guide)*hb});h+=c.length+c.length%2;was=zig?'zig':'line'}}
@@ -84,18 +98,18 @@ function compile(l){const b=l.ppb=l.speed*TB,hb=b/2;Object.assign(l,{tw:[],rings
     l.secs.find(q=>q.hb==n).y=s.y;l.cps.push(n*hb);if(guide&&!zig)l.cps.push((n+guide-7)*hb);let prev=c[0],lane=0;
     [...c].forEach((k,i)=>{const X=n*hb;let tap=false;
       if(zig){tap=k!=prev;prev=k}
-      else if(t=='S'){if(k=='t'){tap=true;block(X+b*(c[i+1]=='t'?Math.min(l.off,.5):l.off),lane);lane^=1;if(c[i-1]!='t'&&c[i-2]!='t'&&i>8)block(X-b*.62,lane)}
+      else if(t=='S'){if(k=='t'){tap=true;block(X+b*(c[i+1]=='t'?Math.min(l.off,.56):l.off),lane);lane^=1;if(c[i-1]!='t'&&c[i-2]!='t'&&i>8)block(X-b*.62,lane)}
         if(k=='-')block(X,lane^1);if(k=='g')l.p.push({x:X,y:LANE[lane^1]})}
-      else{tap='xXro'.includes(k);if(k=='x')tower(X+hb);if(k=='X'){tower(X+hb-10);tower(X+hb+26,2)}
-        if(k=='r')field=X+b*.42;if(k=='o')l.rings.push({x:X,y:s.y});if(k=='s')l.o.push({x:X,y:LINE-66,s:1});if(k=='g')l.p.push({x:X+hb,y:LINE-DIP-8})}
-      if(tap){l.press.push(X);l.pressY.push(s.y);if(t=='V'&&k!='o'&&s.off>0||t=='S'&&s.u<LT)l.err.push('busy at '+n/2+' '+c.slice(Math.max(0,i-12),i+1))}
+      else{tap='xXro'.includes(k);if(k=='x')tower(X+b*.6);if(k=='X'){tower(X+hb-10);tower(X+hb+26,2)}
+        if(k=='r')field=X+b*.6;if(k=='o')l.rings.push({x:X,y:s.y});if(k=='s')l.o.push({x:X,y:LINE-66,s:1});if(k=='g')l.p.push({x:X+hb,y:LINE-DIP-8})}
+      if(tap){at.push(n*24);kind.push(zig?'flip':t=='S'?'switch':k=='o'?'star':'swoop');l.press.push(X);l.pressY.push(s.y);if(t=='V'&&k!='o'&&s.off>0||t=='S'&&s.u<LT)l.err.push('busy at '+n/2+' '+c.slice(Math.max(0,i-12),i+1))}
       for(let j=0;j<24;j++){if(step1(l,s,tap&&j==0))l.err.push('dead at beat '+(n/2+j/48).toFixed(2)+' '+t+' '+c.slice(Math.max(0,i-12),i+1));
-        if(j%6==0)l.path.push({x:s.x,y:s.y});
+        ref.push({...s});if(j%6==0)l.path.push({x:s.x,y:s.y});
         if(field&&s.mode=='V'&&s.off<=0&&s.x>field+12){for(let q=field;q<=s.x-b*.4;q+=36)tower(q);field=0}
         if(zig){const y=s.y,g=l.gap,mouth=30*Math.max(0,1-(i*24+j)/60)**1.5; /* the entrance is a funnel */if(y<44||y>266)l.err.push('path at '+Math.round(y)+' in '+c.slice(0,i+1));
           const kx=Math.floor(s.x/COL);if(!l.cols.has(kx))l.cols.set(kx,t=='B'?[14,FIELD-14,1]:[Math.round(y-g-mouth),Math.min(FIELD,Math.round(y+g+mouth))]);
           if(t=='B'&&i>1&&j==12)for(const d of[-1,1]){const oy=y+d*(g+OR+4);if(oy>20&&oy<FIELD-20)l.o.push({x:s.x,y:oy})}}}
       n++});}
-  l.w=n*hb;l.beats=n/2}
+  Object.assign(l,{ref,at,kind});l.w=n*hb;l.beats=n/2}
 LEVELS.forEach(compile);
 /*END*/

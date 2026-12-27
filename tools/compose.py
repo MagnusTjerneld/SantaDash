@@ -11,8 +11,11 @@ S1, S2, S3, S4 = 'xx..x...', 'xx..xx..', 'xx..x.x.', 'x.x.xx..'  # one line: a p
 IN, IN2, IN8 = '....x...', '....x.x.', '....xxx.'                # way in after a cave: starts on beat 3
 SONGS = {
  'first': [('S', A, A, Q, H), ('V', IN, H, A, H), ('T', 'easy'), ('S', IN2, A, E, A), ('V', H, S1, A, S1), ('S', A, F, A, K), ('B', 'easy'), ('V', IN, Q, S2, H), ('S', K, A, K, A)],
- 'chimney': [('S', A, E, Q, M), ('V', Q, S3, Q, S1), ('T', 'mid'), ('S', IN8, K, E, M), ('V', S2, Q, S2, H), ('S', K, K, N, H), ('B', 'mid'), ('V', IN2, S3, Q, S2), ('S', N, N, O, A)],
- 'aurora': [('S', K, N, K, N), ('V', Q, S2, Q, S3), ('T', 'hard'), ('S', IN8, O, K, N), ('V', S2, S4, S2, H), ('S', O, K, O, Q), ('B', 'hard'), ('V', IN2, S2, Q, S1), ('S', N, O, N, O), ('T', 'wild'), ('S', IN8, O, O, O)]}
+ # Deck the Halls: two bars of quarters, then "fa la la la la, la la la"
+ 'chimney': [('S', Q, Q, M, A), ('V', Q, S3, Q, S1), ('T', 'mid'), ('S', IN2, Q, M, A), ('V', S2, Q, S2, H), ('S', K, Q, M, A), ('B', 'mid'), ('S', IN8, Q, M, A)],
+ # God Rest Ye Merry Gentlemen: walking quarters, with runs growing out of them
+ 'aurora': [('S', Q, Q, Q, H), ('V', Q, S2, Q, S1), ('T', 'hard'), ('S', IN2, K, Q, H), ('V', S2, S4, S2, H), ('B', 'hard'), ('V', IN2, S2, Q, S1), ('S', Q, N, K, H), ('T', 'wild'), ('S', IN8, K, N, A)]}
+VERSION = {'first': 3, 'chimney': 4, 'aurora': 4}  # raise when a level changes, so old records do not carry over
 CAVE = {'easy': ([IN, IN2], [H, A, Q]), 'mid': ([IN2, IN8], [Q, E, F, A, K]), 'hard': ([IN8], [K, P, N, E, Q, M]), 'wild': ([IN8], [K, N, O, P])}
 used = set()
 def cave(level):
@@ -52,5 +55,5 @@ if __name__ == '__main__':
     f = pathlib.Path(__file__).parent.parent / 'src/engine.js'; s = f.read_text(encoding='utf-8')
     for id in SONGS:
         chart = ',\n'.join(f" ['{m}','{c}']" for m, c in build(id))
-        s, n = re.subn(r"\{id:'%s[^']*',(.*?)chart:\[\n.*?\]\]\}" % id, lambda q: "{id:'%s-3',%schart:[\n%s]}" % (id, q.group(1), chart), s, count=1, flags=re.S); assert n == 1
+        s, n = re.subn(r"\{id:'%s[^']*',(.*?)chart:\[\n.*?\]\]\}" % id, lambda q: "{id:'%s-%d',%schart:[\n%s]}" % (id, VERSION[id], q.group(1), chart), s, count=1, flags=re.S); assert n == 1
     f.write_text(s, encoding='utf-8'); print('charts written')

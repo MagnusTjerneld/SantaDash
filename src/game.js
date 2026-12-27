@@ -66,16 +66,18 @@ function audio(){if(ac)return ac.resume();try{ac=new(self.AudioContext||webkitAu
 function tone(n,at,d,v,type='square',to){const o=ac.createOscillator(),a=ac.createGain(),f=440*2**((n-69)/12);o.type=type;o.frequency.setValueAtTime(f,at);if(to)o.frequency.exponentialRampToValueAtTime(to,at+d);
   a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.0008,at+d);o.connect(a).connect(out);o.start(at);o.stop(at+d)}
 function hiss(at,d,v,f){const s=ac.createBufferSource(),a=ac.createGain(),b=ac.createBiquadFilter();s.buffer=noise;b.type='highpass';b.frequency.value=f;a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.0008,at+d);s.connect(b).connect(a).connect(out);s.start(at);s.stop(at+d)}
-const PIT={C:72,D:74,E:76,F:77,G:79},ROOT={C:[36,0,4,7],F:[41,0,4,7],d:[38,0,3,7],G:[43,0,4,7]};
-const song=l=>SONGS[l.song||l.id];
-// chord and tune note for half beat h; the tune waits two bars, the chords do not
-const chord=(l,h)=>{const S=song(l).harm;return ROOT[S[(h>>3)%S.length]]};
-const tune=(l,h)=>{const S=song(l).tune;return h<16?0:PIT[S[(h-16)%S.length]]};
+// Pitches by letter: capitals from middle C up, small a b g below them, c the high C, f F sharp. Chords: capitals major, small letters minor.
+const PIT={C:72,D:74,E:76,F:77,f:78,G:79,A:81,B:83,c:84,b:71,a:69,g:67};
+const ROOT={C:[36,0,4,7],F:[41,0,4,7],G:[43,0,4,7],D:[38,0,4,7],E:[40,0,4,7],a:[45,0,3,7],d:[38,0,3,7],e:[40,0,3,7]};
+const song=l=>SONGS[l.song],last=l=>Math.round(l.w/l.ppb*2)-16; // the last two bars are the ending: one chord, no tune
+const chord=(l,h)=>{const S=song(l).harm;return ROOT[h>=last(l)&&!l.tut?S[0]:S[((h>>1)-8+S.length)%S.length]]};
+const tune=(l,h)=>{const S=song(l).tune;return h<16||h>=last(l)&&!l.tut?0:PIT[S[(h-16)%S.length]]};
 // the solo: the sparkling line over the tune, one note per tap. It walks through the chord, and gives way to the tune:
 // never a semitone from it, seconds and sevenths only as a last resort, and no needless repeats
 const under=(l,h)=>{for(let k=h;k>h-5&&k>=16;k--){const t=tune(l,k);if(t)return t}return 0};
-function soloLine(l){let prev=0;return l.press.map(x=>{const h=Math.round(x/l.ppb*2),c=chord(l,h),t=under(l,h),t2=tune(l,h+1);let best=null;
-  for(let i=0;i<3;i++){const n=c[0]+48+c[1+(h+i)%3],gap=q=>((n-q)%12+12)%12;let bad=i*.5+(n==prev?1.6:0);
+// where the chords move every beat, it stays within one octave and prefers small steps
+function soloLine(l){let prev=0;const near=l.song!='jingle';return l.press.map(x=>{const h=Math.round(x/l.ppb*2),c=chord(l,h),t=under(l,h),t2=tune(l,h+1);let best=null;
+  for(let i=0;i<3;i++){let n=c[0]+48+c[1+(h+i)%3];if(near)while(n>95)n-=12;const gap=q=>((n-q)%12+12)%12;let bad=i*.5+(n==prev?1.6:0)+(near&&prev?Math.abs(n-prev)*.12:0);
     if(t)bad+={1:99,11:99,2:3,10:3,6:1.5}[gap(t)]||0;if(t2&&[1,11].includes(gap(t2)))bad+=4;
     if(!best||bad<best[0])best=[bad,n]}
   prev=best[1];return best[1]+l.key})}
@@ -91,7 +93,7 @@ function chime(j,early){const n=lev.notes[j],at=ac.currentTime+(early>0&&early<.
 // which chart tap is this one meant to be?
 function nearest(){let j=-1,b=.17;lev.press.forEach((q,i)=>{const d=Math.abs(q-s.x)/lev.speed;if(marks[i]==null&&d<b){b=d;j=i}});return[j,b]}
 // sounds straight from the finger, without waiting for the next frame, but only when the tap really moves him
-function strum(){if(!ac||!sound)return;const B=13,go=s.mode=='Z'||s.mode=='S'&&s.u>=LT-B||s.mode=='V'&&(s.off<=0||s.v<0&&s.off<78||lev.rings.some((r,j)=>j>s.ring&&Math.abs(r.x-s.x)<38&&Math.abs(r.y-s.y)<46));if(!go)return;
+function strum(){if(!ac||!sound)return;const B=13,i=s.x/lev.speed/STEP,go=lev.at.some((a,k)=>k>=s.np&&Math.abs(a-i)<GOOD/STEP)||s.mode=='Z'||s.mode=='S'&&s.u>=LT-B||s.mode=='V'&&(s.off<=0||s.v<0&&s.off<78||lev.rings.some((r,j)=>j>s.ring&&Math.abs(r.x-s.x)<38&&Math.abs(r.y-s.y)<46));if(!go)return;
   const[j,b]=nearest();if(j<0)return tone(60+lev.key,ac.currentTime,.07,.08,'triangle');chime(j,(lev.press[j]-s.x)/lev.speed)}
 // the band plays early by the speaker's own delay, so what you hear matches what you see
 const lag=()=>Math.min(.25,ac.outputLatency||ac.baseLatency||0);
@@ -104,8 +106,8 @@ const timing=()=>Math.round(marks.reduce((a,b)=>a+b,0)/lev.press.length);
 const spark=(x,y,n,v,cols=GLIT)=>{for(let i=0;i<n;i++)bits.push({x:x+Math.random()*16-8,y:y+Math.random()*16-8,vx:(Math.random()-.5)*v,vy:(Math.random()-.75)*v,l:.35+Math.random()*.5,c:cols[Math.random()*cols.length|0],z:Math.random()<.3?3:2})};
 const pop=(m,c)=>{const e=$('pop');e.textContent=m;e.style.color=c;e.style.left=PX*cssK+'px';e.style.top=(OY+s.y-62)*cssK+'px';popT=.35};
 let streak=0,passed=0;
-function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j],n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<.085?70:40;streak=b<.085?streak+1:0;
-  b<.042?pop('Perfect'+n(),'#ffe07a'):b<.085?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
+function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j],n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<GOOD?70:40;streak=b<GOOD?streak+1:0;
+  b<.042?pop('Perfect'+n(),'#ffe07a'):b<GOOD?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
 let msgTimer;const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];
   mode='play';acc=0;tapped=false;streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
@@ -128,7 +130,7 @@ function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu'
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
-  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
+  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dataset.i])};
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);
 $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$('prac').textContent=prac?'Practice: on':'Practice: off'};
@@ -146,7 +148,7 @@ function step(){px=s.x;py=s.y;const dead=step1(lev,s,tapped);tapped=false;
   lev.p.forEach((q,i)=>{if(!got[i]&&grab(q,s)){got[i]=true;sfx(a=>{tone(84,a,.1,.2);tone(91,a+.07,.25,.2)});spark(q.x,q.y,18,240,['#ffe07a','#fff'])}});
   while(passed<lev.press.length&&lev.press[passed]<s.x-lev.speed*.17){if(marks[passed]==null)streak=0;passed++}
   if(dead)return die();
-  const safe=s.mode=='Z'||s.mode=='S'&&s.u>=LT||s.mode=='V'&&s.off<=0&&s.u>=EASE;
+  const safe=s.on||s.mode=='Z'||s.mode=='S'&&s.u>=LT||s.mode=='V'&&s.off<=0&&s.u>=EASE;
   if(lev.tut){let n=0;while(n<lev.cps.length&&s.x>=lev.cps[n])n++;if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks]}}
   else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],prev:cp,f:0}}
   if(s.x>=lev.w)win()}
