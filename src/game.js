@@ -59,6 +59,8 @@ function size(){
 // ---------- saved records (this browser only) ----------
 let rec={};try{rec=JSON.parse(localStorage.getItem('santadash2'))||{}}catch{}
 const get=l=>rec[l.id]??={best:0,tries:0,bells:0,timing:0};
+// a level opens when the one before it is finished for real; one that was played before there were locks stays open
+const open=i=>i<1||LEVELS[i].tut||get(LEVELS[i]).tries>0||get(LEVELS[i-1]).best>=100;
 const save=()=>{try{localStorage.setItem('santadash2',JSON.stringify(rec))}catch{}};
 // ---------- music: notes are placed from game time, so it cannot drift from the level ----------
 let ac,out,noise,sound=true,next=0;
@@ -150,8 +152,8 @@ function play(l){splash=false;$('splash').hidden=true;if(touch)goFull();lev=l;th
 function die(){if(!lev.tut&&cp&&s.x-cp.s.x<lev.speed*1.3&&++cp.f>=3)cp=cp.prev; // a checkpoint you cannot get out of steps back one
   why=WHY?explain():null;mode='dead';wait=why?4:lev.tut?.45:.6;clearTimeout(msgTimer);shake=calm?0:.25;const q=pct(),r=get(lev);if(!prac&&!lev.tut&&q>r.best){r.best=q;newBest=true;save()}
   $('msg').textContent=(why?why.text+'\n':'')+(lev.tut?'':newBest?'New best '+q+'%':q+'%');spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
-function win(){mode='win';wait=0;clearTimeout(msgTimer);const r=get(lev),n=got.filter(Boolean).length,q=timing(),nb=!prac&&q>r.timing;if(!prac||lev.tut){r.best=100;r.bells=Math.max(r.bells,n);r.timing=Math.max(r.timing,q);save()}
-  $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached! Timing ${q}%${nb?', new record':''}, ${n} of 3 bells`;sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
+function win(){mode='win';wait=0;clearTimeout(msgTimer);const up=LEVELS[LEVELS.indexOf(lev)+1],shut=!lev.tut&&up&&!up.tut&&!open(LEVELS.indexOf(up)),r=get(lev),n=got.filter(Boolean).length,q=timing(),nb=!prac&&q>r.timing;if(!prac||lev.tut){r.best=100;r.bells=Math.max(r.bells,n);r.timing=Math.max(r.timing,q);save()}
+  $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached!\nTiming ${q}%${nb?', new record':''}, ${n} of 3 bells`+(shut&&!prac?`\n${up.name} unlocked!`:'');sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
 // ---------- splash: Santa hangs in the air until someone presses ----------
 let splash=true;
 {const c=document.createElement('canvas');c.width=LOGO.w;c.height=LOGO.h;logo(c.getContext('2d'),0,0,0);document.querySelector('h1').append(c)}
@@ -159,8 +161,8 @@ function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu'
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
-  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
-$('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dataset.i])};
+  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);if(!open(i))return`<button disabled id="lv${i}"><b><span>${l.name}</span><span class="lock" role="img" aria-label="Locked"></span></b><em>${song(l).title}</em><i style="--p:0%"></i><small><span>Finish ${LEVELS[i-1].name} to unlock</span></small></button>`;return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play(LEVELS[b.dataset.i])};
 // ---------- sync: tap along with a steady click, and the band moves to match ----------
 {const C=.6,COUNT=4;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
  const set=v=>{delay=Math.max(-.15,Math.min(.4,v));try{localStorage.setItem('santadash-delay',delay.toFixed(3))}catch{}show()};

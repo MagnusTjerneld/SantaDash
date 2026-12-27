@@ -13,7 +13,7 @@ with sync_playwright() as p:
     q.goto(url);q.evaluate("caches.open('other-game')");q.evaluate("navigator.serviceWorker.ready");q.wait_for_function("navigator.serviceWorker.controller")
     print('chrome says not installable because:',c.new_cdp_session(q).send('Page.getInstallabilityErrors')['installabilityErrors'])
     s.shutdown();s.server_close()
-    q.goto(url+'?from=home');q.click('#splash');q.wait_for_timeout(300);q.click('#lv1');q.wait_for_timeout(1500)
+    q.goto(url+'?from=home');q.click('#splash');q.wait_for_timeout(300);q.click('#lv0');q.wait_for_timeout(1500)
     print('offline:',q.inner_text('#pc'),'| font:',q.evaluate("document.fonts.check('700 17px \"Pixelify Sans\"')&&[...document.fonts].some(f=>f.status=='loaded')"),'| playing:',q.is_visible('#hud'));assert q.is_visible('#hud')
     f=root/'index.html';f.write_text(f.read_text().replace('<title>Santa Dash','<title>New Santa Dash'));w=root/'sw.js';w.write_text(w.read_text().replace("NAME='santadash-","NAME='santadash-x"))
     s=serve(port);q.goto(url);print('back online:',q.title());assert q.title().startswith('New')
