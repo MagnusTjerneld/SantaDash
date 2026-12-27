@@ -12,6 +12,6 @@ for(const l of LEVELS){const raw=l.press.map(x=>x/l.ppb*2),h=raw.map(Math.round)
 // every solo note against the tune note sounding under it
 const g=read('src/game.js'),G=new Function(read('src/engine.js')+g.slice(g.indexOf('const PIT='),g.indexOf('function note('))+';return{LEVELS,under,chord}')(),KIND=['unison','SEMITONE','second','third','third','fourth','tritone','fifth','sixth','sixth','seventh','SEMITONE'];
 for(const l of G.LEVELS){const c={};let same=0;l.press.forEach((x,i)=>{const h=Math.round(x/l.ppb*2),u=G.under(l,h),n=l.notes[i]-l.key;if(i&&l.notes[i]==l.notes[i-1])same++;
-    const inC=m=>G.chord(l,h).slice(1).some(q=>(G.chord(l,h)[0]+q-m)%12==0);if(!inC(n)&&(!u||inC(u)))fail('solo note outside the chord at bar '+((h>>3)+1));if(!u)return;const k=KIND[((n-u)%12+12)%12];c[k]=(c[k]||0)+1;if(k=='SEMITONE')fail(l.name+': solo clashes with the tune at bar '+((h>>3)+1))});
+    const inC=m=>{const c=G.chord(l,h);return c.slice(1).some(q=>(c[0]+q-m)%12==0)||c[2]==4&&c[0]%12==2&&(m-c[0])%12==10};if(!inC(n)&&(!u||inC(u)))fail('solo note outside the chord at bar '+((h>>3)+1));if(!u)return;const k=KIND[((n-u)%12+12)%12];c[k]=(c[k]||0)+1;if(k=='SEMITONE')fail(l.name+': solo clashes with the tune at bar '+((h>>3)+1))});
   console.log(l.name.padEnd(16),'solo against tune',JSON.stringify(c),'repeats',same)}
 console.log(bad?'NOT OK':'all on whole, half, quarter or paired eighth notes');process.exit(bad);

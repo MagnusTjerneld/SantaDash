@@ -54,7 +54,7 @@ const SONGS={
  jingle:{title:'Jingle Bells',intro:'CCCCGGGG',tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',
   harm:'CCCCCCCCFFFFCCCCddddGGGGCCCCGGGGCCCCCCCCFFFFCCCCGGGGCCCCCCCCCCCC'},
  deck:{title:'Deck the Halls',intro:'CCCCGGGG',tune:'G..FE.D.C.D.E.C.DEFDE..DC.b.C...G..FE.D.C.D.E.C.DEFDE..DC.b.C...D..EF.D.E..FG.D.EfG.ABc.B.A.G...G..FE.D.C.D.E.C.AAAAG..FE.D.C...',
-  harm:'CCCGaaCCGGCCCGCCCCCGaaCCGGCCCGCCGGGGCCCGeeDDGDGGCCCGaaCCFFCCCGCC'},
+  harm:'CCCGadCCGGCCCGCCCCCGadCCGGCCCGCCGGGGCCCGCGaDGDGGCCCGadCCFFCCCGCC'},
  godrest:{title:'God Rest Ye Merry',intro:'aaaaEEEE',pickup:'a',tune:'a.E.E.D.C.b.a.g.a.b.C.D.E.....a.a.E.E.D.C.b.a.g.a.b.C.D.E.....E.F.D.E.F.G.A.E.D.C.a.b.C.D...C.D.E...F.E.E.D.C.b.a...Cba.D...C.D.E.F.G.A.E.D.C.b.a.............a.',
   harm:'aaadCGaGFGadEEEaaaadCGaGFGadEEEEddCFCFCGaFGCGGaGCCFCaGFEaaaaddaGCdCFaGFEaaaaaaaa'}};
 const GOOD=.085; // seconds: a tap this close to the beat is Good, and a Good tap can never crash him

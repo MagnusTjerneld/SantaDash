@@ -84,9 +84,9 @@ function soloLine(l){if(l.song!='jingle')return duet(l);let prev=0;return l.pres
 // thirds and sixths, moving along with it. The whole line is chosen at once (shortest path), not note by note.
 const WHITE=new Set([0,2,4,5,7,9,11]);
 function duet(l){const H=l.press.map(x=>Math.round(x/l.ppb*2)),T=H.map(h=>under(l,h)||72);let row=null;const back=[];
-  H.forEach((h,i)=>{const c=chord(l,h),t=T[i],inC=n=>[0,c[2],c[3]].some(q=>(c[0]+q-n)%12==0),next=new Map(),from=new Map(),hit=tune(l,h),strong=h%2==0;
+  H.forEach((h,i)=>{const c=chord(l,h),t=T[i],sev=n=>c[2]==4&&c[0]%12==2&&(n-c[0])%12==10,inC=n=>[0,c[2],c[3]].some(q=>(c[0]+q-n)%12==0)||sev(n) /* D major is always a D7 on its way to G */,next=new Map(),from=new Map(),hit=tune(l,h),strong=h%2==0;
     for(let n=t+3;n<=t+16;n++){if(n>93)break;const ok=inC(n);if(!ok&&(!WHITE.has(n%12)||inC(t)))continue; // off the chord only when the tune itself is passing through
-      const g=n-t;let cost={3:0,4:0,8:.5,9:.5,5:1.6,7:2.2,12:2.4,15:1,16:1}[g];if(cost==null)continue;if(!ok)cost+=strong?1.2:.4;
+      const g=n-t;let cost={3:0,4:0,8:.5,9:.5,5:1.6,7:2.2,12:2.4,15:1,16:1}[g];if(cost==null)continue;if(!ok)cost+=strong?3:.4;if(sev(n))cost+=.2;
       const t2=tune(l,h+1);if(t2&&[1,2,10,11].includes((n-t2+120)%12))cost+=.6; // it still rings when the tune moves on
       if(!row){next.set(n,cost);continue}
       let b=1e9,w=0;for(const[m,v]of row){const step=n-m,par=T[i]-T[i-1];let mv=Math.abs(step)*.12+Math.abs(step-par)*.1+(Math.abs(step)>7?2:0);if(!step)mv+=hit&&par==0?.2:.9;if(v+mv<b){b=v+mv;w=m}}
