@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check that every level can be finished
         run: node tests/levels.js
-      - name: Check that the caves and the solo are unchanged
+      - name: Check that every tap is musical
         run: node tests/music.js
       - name: Build
         run: python3 build.py

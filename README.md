@@ -21,7 +21,7 @@ A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good wit
 ```
 python3 build.py          # writes site/index.html
 node tests/levels.js      # checks that every level can be finished, and the room per tap
-node tests/music.js       # checks that caves and solo still match the original
+node tests/music.js       # checks that every tap is on a natural note value, and that band and solo are unchanged
 python3 tests/play.py     # a bot plays the real page (needs playwright)
 ```
 
@@ -37,6 +37,8 @@ Pushing to `main` checks, builds and deploys to GitHub Pages through Actions.
 - `archive/`: earlier versions, see below
 
 ## Writing levels
+
+The three levels are composed in `tools/compose.py` as bars of rhythm (`x.x.x...` is quarter, quarter, half). Run it to write the charts into the engine.
 
 A chart has one letter per half beat at 150 BPM, so 8 letters make a bar. The legend is at the top of `src/engine.js`. A perfect player flies the chart when the page loads and the obstacles are placed around that flight, so a level is always on the beat.
 

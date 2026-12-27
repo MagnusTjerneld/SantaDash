@@ -1,6 +1,7 @@
 # Santa Dash, notes for Claude
 
-- The caves (T and B sections) must keep their original rhythm AND their place in the song, since the place decides the chords under the solo. `node tests/music.js` guards this.
+- Musicians should enjoy it. Every tap lands on a beat, or on the "and" right after a tap on the beat (whole, half, quarter, paired eighth notes). No dotted gaps, no lone off-beats. Sections start on beat 1 and follow the song's four-bar phrases. `node tests/music.js` guards this.
+- Write level charts in `tools/compose.py`, not by hand in the engine.
 - Always horizontal and full screen. No upright mode.
 - Santa always flies; he must never look like he is running along the ground.
 - Core rule: he stays on the lines. Two lines: he moves between them. One line: gravity. No line: zigzag cave.
