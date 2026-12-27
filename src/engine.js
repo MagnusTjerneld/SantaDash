@@ -91,8 +91,8 @@ function compile(l){const b=l.ppb=l.speed*TB,hb=b/2;Object.assign(l,{tw:[],rings
       for(let j=0;j<24;j++){if(step1(l,s,tap&&j==0))l.err.push('dead at beat '+(n/2+j/48).toFixed(2)+' '+t+' '+c.slice(Math.max(0,i-12),i+1));
         if(j%6==0)l.path.push({x:s.x,y:s.y});
         if(field&&s.mode=='V'&&s.off<=0&&s.x>field+12){for(let q=field;q<=s.x-b*.4;q+=36)tower(q);field=0}
-        if(zig){const y=s.y,g=l.gap;if(y<44||y>266)l.err.push('path at '+Math.round(y)+' in '+c.slice(0,i+1));
-          const kx=Math.floor(s.x/COL);if(!l.cols.has(kx))l.cols.set(kx,t=='B'?[14,FIELD-14,1]:i<2?[Math.max(0,y-g-30),FIELD]:[Math.round(y-g),Math.round(y+g)]);
+        if(zig){const y=s.y,g=l.gap,mouth=30*Math.max(0,1-(i*24+j)/60)**1.5; /* the entrance is a funnel */if(y<44||y>266)l.err.push('path at '+Math.round(y)+' in '+c.slice(0,i+1));
+          const kx=Math.floor(s.x/COL);if(!l.cols.has(kx))l.cols.set(kx,t=='B'?[14,FIELD-14,1]:[Math.round(y-g-mouth),Math.min(FIELD,Math.round(y+g+mouth))]);
           if(t=='B'&&i>1&&j==12)for(const d of[-1,1]){const oy=y+d*(g+OR+4);if(oy>20&&oy<FIELD-20)l.o.push({x:s.x,y:oy})}}}
       n++});}
   l.w=n*hb;l.beats=n/2}

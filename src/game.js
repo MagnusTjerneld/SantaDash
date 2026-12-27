@@ -190,7 +190,7 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
       if(q%5==0){const on=(q/5+Math.floor(beat))%2==0;const cc=on?LIT[((q/5%5)+5)%5]:'#6b7fae';R(g,cc,a+2,u-20,4,5);if(v<gy)R(g,cc,a+2,v+16,4,5)}
       R(g,D,a,u-13,COL,13);R(g,stripe?'#d8232f':'#fff',a,u-11,COL,9);R(g,stripe?'#ff7a6e':'#fff',a,u-11,COL,2);R(g,stripe?'#93142c':'#c3cfe6',a,u-4,COL,2);
       if(v<gy){R(g,D,a,v,COL,13);R(g,stripe?'#d8232f':'#fff',a,v+2,COL,9);R(g,stripe?'#ff7a6e':'#fff',a,v+2,COL,2);R(g,stripe?'#93142c':'#c3cfe6',a,v+9,COL,2)}
-      if(!n)R(g,D,a,-5,2,u+5);if(!m){R(g,D,a+COL-2,-5,2,u+5);if(v<gy)R(g,D,a+COL-2,v,2,gy-v)}if(n&&n[1]>=FIELD&&v<gy)R(g,D,a,v,2,gy-v)}
+      if(!n||!m){const X=n?a+COL-2:a-9;for(const[y0,y1]of[[-5,u],[v,gy]]){R(g,D,X,y0,11,y1-y0);for(let y=y0;y<y1;y+=8)R(g,((y-OY)>>3)%4&2?'#d8232f':'#fff',X+2,y,7,Math.min(8,y1-y));R(g,'#ffffff66',X+2,y0,2,y1-y0)}R(g,D,X,u-2,11,2);R(g,D,X,v,11,2)}}
     // towers of presents with a tree on top
     lev.tw.forEach((q,i)=>{if(!vis(q.x))return;const a=Math.round(q.x-cam),y=gy-q.n*U;for(let r=0;r<q.n;r++)g.drawImage(GIFT[hash(i*5+r*3+q.n)%5],a-18+[0,2,-2,1][(r+i)%4],y+r*U);R(g,D,a-20,y-1,40,6);R(g,'#fff',a-18,y,36,4);g.drawImage(TREES[i%3],a-17,y-40)});
     lev.o.forEach((o,i)=>{if(!vis(o.x))return;const a=Math.round(o.x-cam),b=OY+Math.round(o.y);if(o.s){const k=calm?0:Math.sin(t*2+i)*0;R(g,D,a-1,0,3,b-17);R(g,'#ffe07a',a,0,1,b-17)}g.drawImage(ORB[i%5],a-16,b-21);if(Math.sin(t*5+i*2)>.6){R(g,'#fff',a+7,b-13,1,5);R(g,'#fff',a+5,b-11,5,1)}});
