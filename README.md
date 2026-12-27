@@ -48,7 +48,8 @@ A chart has one letter per half beat at 150 BPM, so 8 letters make a bar. The le
 
 - Backing, lead and solo are synthesised in the browser. All tunes are public domain carols: Jingle Bells, Deck the Halls and God Rest Ye Merry Gentlemen.
 - `SONGS` in `src/engine.js` holds each carol: one letter per 1/8 for the tune, one chord per beat for the harmony.
-- The solo walks through the chord and gives way to the tune: `soloLine` in `src/game.js` picks a chord note that is consonant with the tune note sounding under it.
+- In Deck the Halls and God Rest Ye the solo is a duet voice: thirds and sixths above the tune, moving with it (`duet`).
+- In Jingle Bells the solo walks through the chord and gives way to the tune: `soloLine` in `src/game.js` picks a chord note that is consonant with the tune note sounding under it.
 - The solo only sounds when the player taps. A tap up to 50 ms early waits for the beat.
 
 ## Archive

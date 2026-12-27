@@ -4,6 +4,8 @@
 - Every solo note must be right with the tune: a chord note, never a semitone from the tune note under it. `node tests/music.js` guards this too.
 - A run with only Good or Perfect taps must never crash. After such a tap he eases back onto the ideal flight (`catchTap` in `src/engine.js`). `node tests/fair.js` guards this.
 - Each level has its own carol: Jingle Bells, Deck the Halls, God Rest Ye Merry Gentlemen. Flight School uses Jingle Bells.
+- Levels start with a two-bar count-in (one, two, | one, two, three, four). No beat may be lost to speaker delay, and the band is timed on the audio clock.
+- In Deck the Halls and God Rest Ye the solo is a second voice in thirds and sixths above the tune (`duet` in `src/game.js`). Jingle Bells keeps its arpeggio.
 - Write level charts in `tools/compose.py`, not by hand in the engine.
 - Always horizontal and full screen. No upright mode.
 - Santa always flies; he must never look like he is running along the ground.

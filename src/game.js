@@ -70,26 +70,45 @@ function hiss(at,d,v,f){const s=ac.createBufferSource(),a=ac.createGain(),b=ac.c
 const PIT={C:72,D:74,E:76,F:77,f:78,G:79,A:81,B:83,c:84,b:71,a:69,g:67};
 const ROOT={C:[36,0,4,7],F:[41,0,4,7],G:[43,0,4,7],D:[38,0,4,7],E:[40,0,4,7],a:[45,0,3,7],d:[38,0,3,7],e:[40,0,3,7]};
 const song=l=>SONGS[l.song],last=l=>Math.round(l.w/l.ppb*2)-16; // the last two bars are the ending: one chord, no tune
-const chord=(l,h)=>{const S=song(l).harm;return ROOT[h>=last(l)&&!l.tut?S[0]:S[((h>>1)-8+S.length)%S.length]]};
-const tune=(l,h)=>{const S=song(l).tune;return h<16||h>=last(l)&&!l.tut?0:PIT[S[(h-16)%S.length]]};
+const chord=(l,h)=>{const S=song(l).harm;if(h<16)return ROOT[song(l).intro[Math.max(0,h)>>1]];return ROOT[h>=last(l)&&!l.tut?S[0]:S[((h>>1)-8+S.length)%S.length]]};
+const tune=(l,h)=>{const S=song(l).tune;if(h==14&&song(l).pickup)return PIT[song(l).pickup];return h<16||h>=last(l)&&!l.tut?0:PIT[S[(h-16)%S.length]]};
 // the solo: the sparkling line over the tune, one note per tap. It walks through the chord, and gives way to the tune:
 // never a semitone from it, seconds and sevenths only as a last resort, and no needless repeats
 const under=(l,h)=>{for(let k=h;k>h-5&&k>=16;k--){const t=tune(l,k);if(t)return t}return 0};
-// where the chords move every beat, it stays within one octave and prefers small steps
-function soloLine(l){let prev=0;const near=l.song!='jingle';return l.press.map(x=>{const h=Math.round(x/l.ppb*2),c=chord(l,h),t=under(l,h),t2=tune(l,h+1);let best=null;
-  for(let i=0;i<3;i++){let n=c[0]+48+c[1+(h+i)%3];if(near)while(n>95)n-=12;const gap=q=>((n-q)%12+12)%12;let bad=i*.5+(n==prev?1.6:0)+(near&&prev?Math.abs(n-prev)*.12:0);
+function soloLine(l){if(l.song!='jingle')return duet(l);let prev=0;return l.press.map(x=>{const h=Math.round(x/l.ppb*2),c=chord(l,h),t=under(l,h),t2=tune(l,h+1);let best=null;
+  for(let i=0;i<3;i++){let n=c[0]+48+c[1+(h+i)%3];const gap=q=>((n-q)%12+12)%12;let bad=i*.5+(n==prev?1.6:0);
     if(t)bad+={1:99,11:99,2:3,10:3,6:1.5}[gap(t)]||0;if(t2&&[1,11].includes(gap(t2)))bad+=4;
     if(!best||bad<best[0])best=[bad,n]}
   prev=best[1];return best[1]+l.key})}
+// Where the chords change on every beat an arpeggio sounds aimless, so there Santa sings a second voice above the tune:
+// thirds and sixths, moving along with it. The whole line is chosen at once (shortest path), not note by note.
+const WHITE=new Set([0,2,4,5,7,9,11]);
+function duet(l){const H=l.press.map(x=>Math.round(x/l.ppb*2)),T=H.map(h=>under(l,h)||72);let row=null;const back=[];
+  H.forEach((h,i)=>{const c=chord(l,h),t=T[i],inC=n=>[0,c[2],c[3]].some(q=>(c[0]+q-n)%12==0),next=new Map(),from=new Map(),hit=tune(l,h),strong=h%2==0;
+    for(let n=t+3;n<=t+16;n++){if(n>93)break;const ok=inC(n);if(!ok&&(!WHITE.has(n%12)||inC(t)))continue; // off the chord only when the tune itself is passing through
+      const g=n-t;let cost={3:0,4:0,8:.5,9:.5,5:1.6,7:2.2,12:2.4,15:1,16:1}[g];if(cost==null)continue;if(!ok)cost+=strong?1.2:.4;
+      const t2=tune(l,h+1);if(t2&&[1,2,10,11].includes((n-t2+120)%12))cost+=.6; // it still rings when the tune moves on
+      if(!row){next.set(n,cost);continue}
+      let b=1e9,w=0;for(const[m,v]of row){const step=n-m,par=T[i]-T[i-1];let mv=Math.abs(step)*.12+Math.abs(step-par)*.1+(Math.abs(step)>7?2:0);if(!step)mv+=hit&&par==0?.2:.9;if(v+mv<b){b=v+mv;w=m}}
+      next.set(n,cost+b);from.set(n,w)}
+    row=next;back.push(from)});
+  let n=[...row].sort((a,b)=>a[1]-b[1])[0][0];const out=[];for(let i=H.length;i--;){out[i]=n+l.key;n=back[i].get(n)}return out}
 for(const l of LEVELS)l.notes=soloLine(l);
 function note(i,at){const k=lev.key,c=chord(lev,i>>1),s=i&15; // i counts sixteenths, 16 to a bar
+  if(i<32){ // the count-in: one, two, | one, two, three, four, with a bell on every "one"
+    const b=i>>2,on=i%4==0&&(b<4?b%2==0:true),one=b%4==0;
+    if(on){hiss(at,.05,one?.3:.2,3500);tone(one?96+k:84+k,at,.09,one?.22:.15,'triangle')}
+    if(i%16==0){tone(50,at,.16,.55,'sine',42);tone(c[0]+k,at,1.1,.2,'sawtooth');tone(c[0]+48+k,at,.7,.12,'triangle')}
+    if(i>=16&&i%4==0)tone(50,at,.13,.4,'sine',42);if(i>=28)hiss(at,.07,.1+(i-28)*.04,1800);
+    const m=i%2==0&&tune(lev,i>>1);if(m)tone(m+k,at,.24,.11);return}
   if(s%4==0)tone(50,at,.13,.55,'sine',42);if(s%8==4&&i>=32)hiss(at,.12,.2,1500);if(s%2==0){hiss(at,.05,.13,8500);tone(103,at,.04,.012)}
   if(s%2==0)tone(c[0]+k+(s%4?12:0),at,.17,.2,'sawtooth');tone(c[0]+24+k+c[1+i%3]+(s%8>5?12:0),at,.08,.035);
   const m=i%2==0&&tune(lev,i>>1);if(m)tone(m+k,at,.24,.09)}
 // Only a tap can play the solo. A tap a hair early waits for the beat, so it lands with the band.
 let played=0;
-function chime(j,early){const n=lev.notes[j],at=ac.currentTime+(early>0&&early<.05?early:0);played++;
-  tone(n,at,.3,.13,'triangle');tone(n+12,at,.18,.05,'sine')}
+function chime(j,early){const n=lev.notes[j],at=ac.currentTime+(early>0&&early<.05?early:0);played++;let len=.3;
+  if(lev.song!='jingle'){let h=Math.round(lev.press[j]/lev.ppb*2)+1;while(h%2)h++;len=Math.max(.15,Math.min(.34,h*TB/2-s.x/lev.speed+.06-(at-ac.currentTime)))} // let go before the next chord
+  const v=lev.song=='jingle'?1:1.35;tone(n,at,len,.13*v,'triangle');tone(n+12,at,len*.6,.05*v,'sine')}
 // which chart tap is this one meant to be?
 function nearest(){let j=-1,b=.17;lev.press.forEach((q,i)=>{const d=Math.abs(q-s.x)/lev.speed;if(marks[i]==null&&d<b){b=d;j=i}});return[j,b]}
 // sounds straight from the finger, without waiting for the next frame, but only when the tap really moves him
@@ -97,10 +116,14 @@ function strum(){if(!ac||!sound)return;const B=13,i=s.x/lev.speed/STEP,go=lev.at
   const[j,b]=nearest();if(j<0)return tone(60+lev.key,ac.currentTime,.07,.08,'triangle');chime(j,(lev.press[j]-s.x)/lev.speed)}
 // the band plays early by the speaker's own delay, so what you hear matches what you see
 const lag=()=>Math.min(.25,ac.outputLatency||ac.baseLatency||0);
-function music(){if(!ac||!sound||mode!='play')return;const d=TB/4,t=s.x/lev.speed+lag();while(next*d<t+.12){const w=next*d-t;if(w>-.03)note(next,ac.currentTime+Math.max(0,w));next++}}
+// The band keeps time on the audio clock, not on screen frames: "zero" is when the song began there, nudged gently if the game drifts.
+let zero=null;
+function music(){if(!ac||!sound||mode!='play'||ac.state!='running')return;const d=TB/4,off=ac.currentTime-(s.x/lev.speed-pre+acc+lag());
+  zero=zero==null||Math.abs(off-zero)>.06?off:zero+(off-zero)*.01;
+  while(zero+next*d<ac.currentTime+.12){const at=zero+next*d;if(at>ac.currentTime-.03)note(next,Math.max(ac.currentTime,at));next++}}
 const sfx=f=>{if(ac&&sound)f(ac.currentTime)};
 // ---------- game ----------
-let mode='menu',s=reset(),px=0,py=0,hold=false,tapped=false,t=0,acc=0,wait=0,got=[],bits=[],prac=false,cp=null,shake=0,newBest=false,oldBest=0,marks=[],popT=0,tilt=0;
+let pre=0,mode='menu',s=reset(),px=0,py=0,hold=false,tapped=false,t=0,acc=0,wait=0,got=[],bits=[],prac=false,cp=null,shake=0,newBest=false,oldBest=0,marks=[],popT=0,tilt=0;
 const pct=()=>Math.max(0,Math.min(100,Math.floor(s.x/lev.w*100)));
 const timing=()=>Math.round(marks.reduce((a,b)=>a+b,0)/lev.press.length);
 const spark=(x,y,n,v,cols=GLIT)=>{for(let i=0;i<n;i++)bits.push({x:x+Math.random()*16-8,y:y+Math.random()*16-8,vx:(Math.random()-.5)*v,vy:(Math.random()-.75)*v,l:.35+Math.random()*.5,c:cols[Math.random()*cols.length|0],z:Math.random()<.3?3:2})};
@@ -108,9 +131,9 @@ const pop=(m,c)=>{const e=$('pop');e.textContent=m;e.style.color=c;e.style.left=
 let streak=0,passed=0;
 function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j],n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<GOOD?70:40;streak=b<GOOD?streak+1:0;
   b<.042?pop('Perfect'+n(),'#ffe07a'):b<GOOD?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
-let msgTimer;const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
+let waited=0,msgTimer;const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];
-  mode='play';acc=0;tapped=false;log=[];why=null;streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
+  mode='play';acc=0;tapped=false;log=[];why=null;zero=null;px=s.x;py=s.y;pre=(ac?lag():0)+(cp?.12:.3); /* a breath before the first note, so no beat is lost to speaker delay */streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
   $('mark').style.left=oldBest+'%';$('mark').hidden=!oldBest;if(lev.tut)say(lev.secs[s.sec].cap,2600);else say(cp?'':prac?'Practice':lev.name+', try '+r.tries,1500)}
 const canFull=()=>document.fullscreenEnabled&&!document.fullscreenElement;
 async function goFull(){if(!canFull())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
@@ -137,7 +160,7 @@ $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$(
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='Music: '+(sound?'on':'off')};
 const press=()=>{if(mode=='dead'&&why){if(wait<3.6)return start();
   // a tap that came just after the crash: say how late it was
-  const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'){strum();tapped=true}};
+  const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'&&!pre){strum();tapped=true}};
 cv.onpointerdown=e=>{e.preventDefault();press()};addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
 addEventListener('contextmenu',e=>e.preventDefault());
 const K=e=>[' ','ArrowUp','w','W'].includes(e.key);
@@ -167,7 +190,8 @@ function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1
   else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],prev:cp,f:0}}
   if(s.x>=lev.w)win()}
 function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
-  if(mode=='play'){acc+=dt;while(acc>=STEP&&mode=='play'){acc-=STEP;step()}music();
+  if(mode=='play'&&pre>0){if(!ac||ac.state=='running'||(waited+=dt)>1)pre=Math.max(0,pre-dt);music()}
+  else if(mode=='play'){waited=0;acc+=dt;while(acc>=STEP&&mode=='play'){acc-=STEP;step()}music();
     if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
   else if(mode=='dead'){wait-=dt;if(wait<=0)start()}
   else if(mode=='win'){wait+=dt;s.x+=lev.speed*dt;s.y+=(120-s.y)*dt*2;if(Math.random()<dt*9){const q=s.x-PX+Math.random()*W;spark(q,40+Math.random()*130,24,300)}}
@@ -177,7 +201,7 @@ function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$
   for(const f of flakes){f.x-=(mode=='play'?90:16)*f.z*dt;f.y+=26*f.z*dt;f.x=(f.x%W+W)%W;f.y%=H}}
 // ---------- drawing ----------
 const hash=n=>((n*7919)%97+97)%97;
-function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx=mode=='play'?px+(s.x-px)*k:s.x,sy=mode=='play'?py+(s.y-py)*k:s.y,cam=sx-PX,gy=OY+FIELD;
+function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx=(mode=='play'?px+(s.x-px)*k:s.x)-(mode=='play'?pre*lev.speed:0),sy=mode=='play'?py+(s.y-py)*k:s.y,cam=sx-PX,gy=OY+FIELD;
   const beat=mode=='menu'?t/.8:sx/lev.ppb,pulse=calm?.3:Math.max(0,1-(beat%1)*2.2);
   g.setTransform(1,0,0,1,0,0);g.drawImage(sky,0,0);if(shake>0)g.translate(Math.round(Math.random()*6-3),Math.round(Math.random()*6-3));
   for(const q of stars){const a=Math.round(((q.x-cam*.02)%L+L)%L)-10,y=Math.round(q.y*gy);if(a>W)continue;g.fillStyle=Math.sin(t*2+q.p)>-.5?'#fff':'#8fa9dc';

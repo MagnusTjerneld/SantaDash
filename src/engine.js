@@ -43,19 +43,19 @@ const LEVELS=[
  ['S','....ttt. ttt.ttt. ttttt.t. t.t.t... t....... ........']]},
 // The tutorial. Third value: half beat where the guide stops and the move is repeated without it. Fourth: the caption.
 {id:'school',name:'Flight School',tut:true,sky:'school',song:'jingle',speed:285,key:0,tint:null,gap:78,off:.68,chart:[
- ['S','........ t....... t....... t...t... ........ t...t... t.t.....',40,'Two lines: tap to move between them'],
+ ['S','........ ........ t....... t....... t...t... ........ t...t... t.t.....',48,'Two lines: tap to move between them'],
  ['V','........ x....... x...x... ........ x...x... x.x.....',32,'One line: tap to leap, gravity does the rest'],
  ['V','........ ro...... ro...... ........ ro...... ro..ro..',32,'Tap the star to leap again'],
  ['T','uuuudddd uudduudd uuuudddd uudduudd',16,'No line: tap to turn'],
  ['S','........ t...t... t.-.t... ....g... ....t.t. ........',0,'On your own. Bells are extra']]}];
 // The carols: one letter per 1/8 in the tune, one chord per beat in the harmony (small letters are minor chords there).
-// Every tune note belongs to its chord or passes between two that do. Both start after two bars of intro.
+// Every tune note belongs to its chord or passes between two that do. Both start after a two-bar count-in, home chord then the chord that leads back; pickup is the note on its last beat.
 const SONGS={
- jingle:{title:'Jingle Bells',tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',
+ jingle:{title:'Jingle Bells',intro:'CCCCGGGG',tune:'E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEE.D.D.E.D...G...E.E.E...E.E.E...E.G.C..DE.......F.F.F..FF.E.E.EEG.G.F.D.C.......',
   harm:'CCCCCCCCFFFFCCCCddddGGGGCCCCGGGGCCCCCCCCFFFFCCCCGGGGCCCCCCCCCCCC'},
- deck:{title:'Deck the Halls',tune:'G..FE.D.C.D.E.C.DEFDE..DC.b.C...G..FE.D.C.D.E.C.DEFDE..DC.b.C...D..EF.D.E..FG.D.EfG.ABc.B.A.G...G..FE.D.C.D.E.C.AAAAG..FE.D.C...',
+ deck:{title:'Deck the Halls',intro:'CCCCGGGG',tune:'G..FE.D.C.D.E.C.DEFDE..DC.b.C...G..FE.D.C.D.E.C.DEFDE..DC.b.C...D..EF.D.E..FG.D.EfG.ABc.B.A.G...G..FE.D.C.D.E.C.AAAAG..FE.D.C...',
   harm:'CCCGaaCCGGCCCGCCCCCGaaCCGGCCCGCCGGGGCCCGeeDDGDGGCCCGaaCCFFCCCGCC'},
- godrest:{title:'God Rest Ye Merry',tune:'a.E.E.D.C.b.a.g.a.b.C.D.E.....a.a.E.E.D.C.b.a.g.a.b.C.D.E.....E.F.D.E.F.G.A.E.D.C.a.b.C.D...C.D.E...F.E.E.D.C.b.a...Cba.D...C.D.E.F.G.A.E.D.C.b.a.............a.',
+ godrest:{title:'God Rest Ye Merry',intro:'aaaaEEEE',pickup:'a',tune:'a.E.E.D.C.b.a.g.a.b.C.D.E.....a.a.E.E.D.C.b.a.g.a.b.C.D.E.....E.F.D.E.F.G.A.E.D.C.a.b.C.D...C.D.E...F.E.E.D.C.b.a...Cba.D...C.D.E.F.G.A.E.D.C.b.a.............a.',
   harm:'aaadCGaGFGadEEEaaaadCGaGFGadEEEEddCFCFCGaFGCGGaGCCFCaGFEaaaaddaGCdCFaGFEaaaaaaaa'}};
 const GOOD=.085; // seconds: a tap this close to the beat is Good, and a Good tap can never crash him
 const reset=()=>({x:0,y:LANE[0],mode:'S',lane:0,y0:LANE[0],y1:LANE[0],u:99,off:0,v:0,dir:-1,sec:0,ring:-1,buf:0,act:'',np:0,on:false,lead:0,err:0});
