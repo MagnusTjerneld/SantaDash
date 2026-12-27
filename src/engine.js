@@ -3,13 +3,13 @@
 // Santa stays on the lines. Two lines: he moves between them. One line: there is gravity. No line: he zigzags.
 // S switch: two altitudes, a tap sweeps him to the other one in half a beat
 // V gravity: one line, a tap leaps and gravity brings him back to it in exactly one beat
-// T / B zigzag: he climbs or dives at a fixed angle, a tap flips the direction
+// T / B zigzag: he comes in level, the tap in the wreath sends him off, then every tap flips between climbing and diving
 const FIELD=312,STEP=1/120,BPM=150,COL=8,U=36,TB=60/BPM,DIP=100,V0=4*DIP/TB,GR=2*V0/TB,FV=205,OR=13,PR=26,LANE=[214,92],LINE=214,LT=22,EASE=24;
 const HB={l:-18,r:18,t:-10,b:12};
 // Charts: one letter per HALF beat, spaces ignored.
 //  S  . rest   t tap (the altitude he leaves gets blocked)   - the other altitude is blocked, stay   g bell in the other altitude
 //  V  . rest   x leap over a tower   X over a double   r leap over a whole row   o star in the air (tap it)   s ball overhead, stay down   g bell above
-//  T B  u climb   d dive   (a tap falls wherever the letter changes)
+//  T B  u climb   d dive   (a tap in the wreath starts the first move, then one wherever the letter changes)
 const LEVELS=[
 {id:'first-3',sky:'first',song:'jingle',name:'First Flight',tag:'Hard',speed:320,key:0,gap:62,off:.62,chart:[
  ['S','........ ........ t.t.t.-. t.t.t.-. t.t.t.t. t.-.t...'],
@@ -70,10 +70,10 @@ function catchTap(l,s){const i=Math.round(s.x/l.speed/STEP);let j=-1,b=GOOD/STEP
 function step1(l,s,tap){const caught=tap&&l.ref&&catchTap(l,s),did=caught?s.act:'';if(caught)tap=false;else if(tap&&s.on)letGo(l,s);
   s.x+=l.speed*STEP;s.act=did;if(l.ref)while(s.np<l.at.length&&l.at[s.np]<s.x/l.speed/STEP-GOOD/STEP-1)s.np++;
   while(l.secs[s.sec+1]&&s.x>=l.secs[s.sec+1].x){const q=l.secs[++s.sec];if(!did)s.act='portal';s.mode=q.m;s.y0=s.y;s.u=0;s.off=s.v=0;s.buf=0;
-    if(q.m=='S'){s.lane=0;s.y1=LANE[0]}if(q.m!='Z'&&Math.abs(s.y-LANE[0])<3){s.y=s.y0=LANE[0];s.u=99}if(q.m=='V')s.y1=LINE;if(q.m=='Z')s.dir=q.dir}
+    if(q.m=='S'){s.lane=0;s.y1=LANE[0]}if(q.m!='Z'&&Math.abs(s.y-LANE[0])<3){s.y=s.y0=LANE[0];s.u=99}if(q.m=='V')s.y1=LINE;if(q.m=='Z')s.dir=0}
   if(s.on){s.lead-=Math.sign(s.lead)*Math.min(Math.abs(s.lead),.5);s.err*=.86;const k=Math.round(s.x/l.speed/STEP)+Math.round(s.lead);
     if(k>(l.at[s.np]??1e9)||k>=l.ref.length)letGo(l,s);else s.y=l.ref[Math.max(0,k)].y+s.err}
-  if(s.on);else if(s.mode=='Z'){if(tap){s.dir*=-1;s.act='flip'}s.y=Math.max(-HB.t,Math.min(FIELD-HB.b,s.y+s.dir*FV*STEP))}
+  if(s.on);else if(s.mode=='Z'){if(tap){s.dir=s.dir?-s.dir:l.secs[s.sec].dir;s.act='flip'}s.y=Math.max(-HB.t,Math.min(FIELD-HB.b,s.y+s.dir*FV*STEP))}
   else if(s.mode=='S'){
     if(s.u>=LT&&(tap||s.buf>0)){s.lane^=1;s.y0=s.y;s.y1=LANE[s.lane];s.u=0;s.buf=0;s.act='switch'}else if(tap)s.buf=13; // a tap just before he arrives still counts
     s.buf--;if(s.u<LT){s.u++;s.y=s.y0+(s.y1-s.y0)*smooth(s.u/LT)}}
@@ -91,13 +91,13 @@ const grab=(p,s)=>{const dx=p.x-Math.max(s.x+HB.l,Math.min(p.x,s.x+HB.r)),dy=p.y
 function compile(l){const b=l.ppb=l.speed*TB,hb=b/2;Object.assign(l,{tw:[],rings:[],o:[],cols:new Map(),secs:[],cps:[],press:[],pressY:[],path:[],p:[],err:[]});
   const s=reset(),ref=[{...s}],at=[],kind=[];l.ref=null;let n=0,field=0;
   // wreaths first. Between the line moves they stand a little before the bar, so a tap just ahead of the one counts in the new section
-  {let h=0,was='';for(const[t,str,guide=0,cap='']of l.chart){const c=str.replace(/\s/g,''),zig=t=='T'||t=='B',lead=h&&!zig&&was=='line'?14*STEP*l.speed:0;
+  {let h=0,was='';for(const[t,str,guide=0,cap='']of l.chart){const c=str.replace(/\s/g,''),zig=t=='T'||t=='B',lead=h&&was=='line'?14*STEP*l.speed:0;
     l.secs.push({x:h*hb-lead,hb:h,m:zig?'Z':t,t,y:0,dir:c[0]=='d'?1:-1,cap,guide:(h+guide)*hb});h+=c.length+c.length%2;was=zig?'zig':'line'}}
   const block=(x,lane)=>lane?l.o.push({x,y:LANE[1],s:1}):l.tw.push({x,n:3}),tower=(x,n=3)=>l.tw.push({x,n});
   for(const[t,str,guide=0,cap='']of l.chart){let c=str.replace(/\s/g,'');const zig=t=='T'||t=='B';if(c.length%2)c+=zig?c.at(-1):'.';
     l.secs.find(q=>q.hb==n).y=s.y;l.cps.push(n*hb);if(guide&&!zig)l.cps.push((n+guide-7)*hb);let prev=c[0],lane=0;
     [...c].forEach((k,i)=>{const X=n*hb;let tap=false;
-      if(zig){tap=k!=prev;prev=k}
+      if(zig){tap=!i||k!=prev;prev=k}
       else if(t=='S'){if(k=='t'){tap=true;block(X+b*(c[i+1]=='t'?Math.min(l.off,.56):l.off),lane);lane^=1;if(c[i-1]!='t'&&c[i-2]!='t'&&i>8)block(X-b*.62,lane)}
         if(k=='-')block(X,lane^1);if(k=='g')l.p.push({x:X,y:LANE[lane^1]})}
       else{tap='xXro'.includes(k);if(k=='x')tower(X+b*.6);if(k=='X'){tower(X+hb-10);tower(X+hb+26,2)}

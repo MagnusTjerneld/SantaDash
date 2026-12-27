@@ -12,9 +12,11 @@ Santa stays on the lines.
 |---|---|
 | Two teal lines | He moves to the other line and stays there |
 | One gold line | He leaps, and gravity brings him back in exactly one beat. Tap a star in the air to leap again |
-| No line (caves) | He zigzags: a tap flips between climbing and diving |
+| No line (caves) | A tap in the wreath sends him off, then every tap flips between climbing and diving |
 
 A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good within 85 ms. A Good tap can never crash him; Early, Late and missed taps can.
+
+Sync in the menu measures the delay of the speaker or headphones: tap along with a click, and the band moves to match.
 
 ## Run it
 

@@ -11,6 +11,7 @@
 - Santa always flies; he must never look like he is running along the ground.
 - Core rule: he stays on the lines. Two lines: he moves between them. One line: gravity. No line: zigzag cave.
 - It is a timing game with static levels, so players can improve their records. Never randomise a level.
+- He never changes direction by himself: every cave starts with a tap in the wreath.
 - Every tap has a ring, and every tap plays the solo. Do not change the harmony without being asked.
 - All graphics are Christmas themed. Bright green trees are dangerous, blue ones are background.
 - Keep the tutorial subtle: show, then let the player repeat.

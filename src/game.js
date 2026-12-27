@@ -115,7 +115,8 @@ function nearest(){let j=-1,b=.17;lev.press.forEach((q,i)=>{const d=Math.abs(q-s
 function strum(){if(!ac||!sound)return;const B=13,i=s.x/lev.speed/STEP,go=lev.at.some((a,k)=>k>=s.np&&Math.abs(a-i)<GOOD/STEP)||s.mode=='Z'||s.mode=='S'&&s.u>=LT-B||s.mode=='V'&&(s.off<=0||s.v<0&&s.off<78||lev.rings.some((r,j)=>j>s.ring&&Math.abs(r.x-s.x)<38&&Math.abs(r.y-s.y)<46));if(!go)return;
   const[j,b]=nearest();if(j<0)return tone(60+lev.key,ac.currentTime,.07,.08,'triangle');chime(j,(lev.press[j]-s.x)/lev.speed)}
 // the band plays early by the speaker's own delay, so what you hear matches what you see
-const lag=()=>Math.min(.25,ac.outputLatency||ac.baseLatency||0);
+let delay=0;try{delay=+localStorage.getItem('santadash-delay')||0}catch{} // seconds, set by the player under Sync
+const known=()=>Math.min(.25,ac.outputLatency||ac.baseLatency||0),lag=()=>known()+delay;
 // The band keeps time on the audio clock, not on screen frames: "zero" is when the song began there, nudged gently if the game drifts.
 let zero=null;
 function music(){if(!ac||!sound||mode!='play'||ac.state!='running')return;const d=TB/4,off=ac.currentTime-(s.x/lev.speed-pre+acc+lag());
@@ -129,11 +130,11 @@ const timing=()=>Math.round(marks.reduce((a,b)=>a+b,0)/lev.press.length);
 const spark=(x,y,n,v,cols=GLIT)=>{for(let i=0;i<n;i++)bits.push({x:x+Math.random()*16-8,y:y+Math.random()*16-8,vx:(Math.random()-.5)*v,vy:(Math.random()-.75)*v,l:.35+Math.random()*.5,c:cols[Math.random()*cols.length|0],z:Math.random()<.3?3:2})};
 const pop=(m,c)=>{const e=$('pop');e.textContent=m;e.style.color=c;e.style.left=PX*cssK+'px';e.style.top=(OY+s.y-62)*cssK+'px';popT=.35};
 let streak=0,passed=0;
-function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j],n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<GOOD?70:40;streak=b<GOOD?streak+1:0;
+function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j];offs.push(late?b:-b);const n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<GOOD?70:40;streak=b<GOOD?streak+1:0;
   b<.042?pop('Perfect'+n(),'#ffe07a'):b<GOOD?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
-let waited=0,msgTimer;const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
+let waited=0,msgTimer,offs=[];const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];
-  mode='play';acc=0;tapped=false;log=[];why=null;zero=null;px=s.x;py=s.y;pre=(ac?lag():0)+(cp?.12:.3); /* a breath before the first note, so no beat is lost to speaker delay */streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
+  mode='play';acc=0;tapped=false;log=[];why=null;zero=null;px=s.x;py=s.y;pre=(ac?Math.max(0,lag()):0)+(cp?.12:.3); /* a breath before the first note, so no beat is lost to speaker delay */streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
   $('mark').style.left=oldBest+'%';$('mark').hidden=!oldBest;if(lev.tut)say(lev.secs[s.sec].cap,2600);else say(cp?'':prac?'Practice':lev.name+', try '+r.tries,1500)}
 const canFull=()=>document.fullscreenEnabled&&!document.fullscreenElement;
 async function goFull(){if(!canFull())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
@@ -155,6 +156,18 @@ function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent=''
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
   $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)play(LEVELS[b.dataset.i])};
+// ---------- sync: tap along with a steady click, and the band moves to match ----------
+{const C=.6;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
+ const set=v=>{delay=Math.max(-.15,Math.min(.4,v));try{localStorage.setItem('santadash-delay',delay.toFixed(3))}catch{}show()};
+ const tick=()=>{while(t0+next*C<ac.currentTime+.2){const a=t0+next*C;tone(next%4?84:96,a,.07,.3,'triangle');hiss(a,.04,.25,3500);next++}};
+ const run=()=>{audio();if(!ac)return;clearInterval(timer);hits=[];next=0;t0=ac.currentTime+.4;on=true;timer=setInterval(tick,50);$('how').textContent='Listen, then tap in time with the click. Close your eyes if it helps.';$('tapHere').textContent='Tap here';};
+ const close=()=>{on=false;clearInterval(timer);box.hidden=true;$('menu').hidden=false};
+ const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();if(x<-.2)return;
+   let d=((x%C)+C)%C;if(d>.42)d-=C;hits.push(d);const left=12-hits.length;$('tapHere').textContent=left>0?left+' to go':'Done';
+   if(left<=0){on=false;clearInterval(timer);const v=hits.slice(2).sort((a,b)=>a-b),m=(v[4]+v[5])/2,spread=v[8]-v[1];if(spread>.13){$('how').textContent='Those taps were too uneven to trust. Try again.';}else{set(m);$('how').textContent='Saved. The band now plays '+(m>=0?Math.round(m*1000)+' ms earlier':Math.round(-m*1000)+' ms later')+', so it reaches your ear on the beat.'}$('tapHere').textContent='Again'}};
+ $('syncBtn').onclick=()=>{$('menu').hidden=true;box.hidden=false;run()};$('syncOk').onclick=close;$('less').onclick=()=>set(delay-.01);$('more').onclick=()=>set(delay+.01);$('zero').onclick=()=>set(0);
+ $('tapHere').onpointerdown=e=>{e.preventDefault();on?hit(e):run()};
+ addEventListener('keydown',e=>{if(box.hidden)return;if(e.key=='Escape')return close();if(e.key==' '&&!e.repeat){e.preventDefault();on?hit(e):run()}});show();self.__sync=location.protocol=='file:'?()=>({t0,C,on,delay,now:ac?.currentTime,known:known()}):undefined}
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);
 $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$('prac').textContent=prac?'Practice: on':'Practice: off'};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent='Music: '+(sound?'on':'off')};
@@ -169,6 +182,9 @@ addEventListener('keyup',e=>{if(K(e))hold=false});addEventListener('blur',()=>ho
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!='menu')menu()});
 // ---------- why did he crash? Set WHY to false to turn the explanation off ----------
 const WHY=true;let log=[],why=null;
+// a steady lean in one direction is the sound or the screen, not the player
+const lean=()=>{const d=offs.slice(-24).sort((a,b)=>a-b);return d.length<10?0:Math.round(d[d.length>>1]*1000)};
+const habit=()=>{const m=lean();return Math.abs(m)<30?'':`\nYou tap about ${Math.abs(m)} ms ${m>0?'late':'early'} in general. Try Sync in the menu`};
 function explain(){const now=s.x/lev.speed,lim=Math.round(GOOD*1000),from=now-1.3,taps=log.filter(t=>t>from-.3).map(t=>({t,ref:-1})),notes=[];
   // pair every circle just passed with the nearest tap, closest pairs first
   const pairs=[];lev.press.forEach((p,j)=>{const at=p/lev.speed;if(at<from-.3||at>now+.25)return;taps.forEach(k=>{const d=k.t-at;if(Math.abs(d)<.3)pairs.push([Math.abs(d),d,j,k])})});
@@ -178,7 +194,7 @@ function explain(){const now=s.x/lev.speed,lim=Math.round(GOOD*1000),from=now-1.
     else if(at<now)notes.push({t:at,x:p,y,bad:true,tag:'missed',say:'You missed a circle'})});
   for(const k of taps)if(k.ref<0&&k.t>from)notes.push({t:k.t,x:k.t*lev.speed,y:null,bad:true,extra:true,tag:'extra tap',say:'Extra tap, no circle there'});
   const cause=notes.filter(n=>n.bad).sort((a,b)=>b.t-a.t)[0];
-  return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(s.hit?.what||'something')}}
+  return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(s.hit?.what||'something')+habit()}}
 function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1(lev,s,tapped);tapped=false;
   if(['switch','swoop','flip','star'].includes(s.act)){grade();spark(s.x-30,s.y,7,130)}
   if(s.act=='star')spark(s.x,s.y+10,18,280);if(s.act=='portal'){spark(s.x,s.y,26,320);if(lev.tut)say(lev.secs[s.sec].cap,2600);else{pop({S:'Two lines',V:'Gravity!',Z:'Zigzag!'}[s.mode],'#ffffff');popT=.8}}
@@ -244,7 +260,7 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
     lev.rings.forEach((q,i)=>{if(!vis(q.x))return;const a=Math.round(q.x-cam),b=OY+Math.round(q.y),z=i<=s.ring?0:3+Math.round(pulse*4);if(z)for(let j=0;j<8;j++){const w=j*TAU/8+(calm?0:t);R(g,GLIT[j%5],a+Math.cos(w)*(20+z),b+Math.sin(w)*(20+z),3,3)}g.globalAlpha=z?1:.35;g.drawImage(BIGSTAR,a-18,b-18);g.globalAlpha=1});
     rings();
     lev.p.forEach((q,i)=>{if(got[i]||!vis(q.x))return;g.drawImage(BELL,Math.round(q.x-cam)-13,OY+Math.round(q.y+Math.sin(t*4)*2)-14)});
-    lev.secs.forEach((q,i)=>{if(i&&vis(q.x,80))g.drawImage(WREATH,Math.round(q.x-cam)-60,OY+Math.round(q.y)-60)});
+    lev.secs.forEach((q,i)=>{const wx=q.hb*lev.ppb/2;if(i&&vis(wx,80))g.drawImage(WREATH,Math.round(wx-cam)-60,OY+Math.round(q.y)-60)});
     // the finish: the North Pole
     if(vis(lev.w+70,140)){const a=Math.round(lev.w+70-cam);cane(g,a-9,gy-190,18,190);for(let y=-20;y<=20;y++){const w=Math.round(Math.sqrt(410-y*y));R(g,D,a-w-1,gy-206+y,w*2+3,1)}for(let y=-18;y<=18;y++){const w=Math.round(Math.sqrt(340-y*y));R(g,y>8?'#b8741c':'#f2b632',a-w,gy-206+y,w*2+1,1)}R(g,'#fff6c8',a-10,gy-218,7,6);
       R(g,D,a-46,gy-140,92,34);R(g,'#fff',a-43,gy-137,86,28);R(g,'#d8232f',a-43,gy-137,86,3);R(g,'#d8232f',a-43,gy-112,86,3);g.fillStyle='#d8232f';g.font='700 13px "Pixelify Sans",monospace';g.textAlign='center';g.fillText('NORTH POLE',a,gy-118)}
