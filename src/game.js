@@ -243,8 +243,8 @@ let openSync=()=>{},needSync=()=>false;
  $('dots').innerHTML='<i></i>'.repeat(TAPS);
  const icon=(id,f)=>{const c=$(id),x=c.getContext('2d');c.width=20;c.height=16;f((k,...a)=>R(x,k,...a))},K='#17121f';
  icon('ic1',r=>{r(K,1,5,5,6);r(K,5,3,2,10);r(K,7,1,2,14);r('#d8232f',2,6,4,4);r('#d8232f',6,4,2,8);for(const[a,b,h]of[[11,6,4],[14,4,8],[17,2,12]])r(K,a,b,2,h)});
- // an index finger pressing a button. It sits at the edge of the hand and points down: in the middle pointing up it was a rude gesture
- icon('ic2',r=>'......KKKKKKKKK...../.....KRRRRRRRRRK..../.....KWWWWWWWWWK..../....KSSSSSSSSSSSK.../....KSSSKSSKSSKSK.../....KSSSKSSKSSKSK.../....KSSSKKKKKKKK..../....KSSSK.........../.Y..KSSSK..Y......../..Y.KSSSK.Y........./....KSSSK.........../.YY..KKK..YY......../..KKKKKKKKKK......../.KDRRRRRRRRDK......./.KDDDDDDDDDDK......./.KKKKKKKKKKKK.......'.split('/').forEach((l,y)=>[...l].forEach((k,x)=>{const c={K,R:'#d8232f',D:'#93142c',W:'#fff',S:'#ffd9b8',Y:'#e9a800'}[k];if(c)r(c,x+2,y,1,1)})));
+ // an arrow pressing a button. No hands or fingers here: two attempts both came out rude
+ icon('ic2',r=>'......KKKKKKKK....../......KYYYYYYK....../......KYYYYYYK....../...KKKKYYYYYYKKKK.../...KYYYYYYYYYYYYK.../....KYYYYYYYYYYK..../.....KYYYYYYYYK...../......KYYYYYYK....../.......KYYYYK......./........KYYK......../.........KK........./..KKKKKKKKKKKKKKKK../.KRRRRRRRRRRRRRRRRK./.KRRRRRRRRRRRRRRRRK./.KDDDDDDDDDDDDDDDDK./.KKKKKKKKKKKKKKKKKK.'.split('/').forEach((l,y)=>[...l].forEach((k,x)=>{const c={K,R:'#d8232f',D:'#93142c',Y:'#ffd34d'}[k];if(c)r(c,x,y,1,1)})));
  icon('ic3',r=>{for(let k=0;k<5;k++)r(K,2+k,7+k,3,4);for(let k=0;k<10;k++)r(K,6+k,11-k,3,4);for(let k=0;k<4;k++)r('#2f9e57',3+k,8+k,1,2);for(let k=0;k<10;k++)r('#2f9e57',7+k,11-k,1,2)});
  // what is on the panel at each stage; buttons wait a moment so that one tap too many presses nothing
  function go(st,title,text,yes,no){stage=st;box.dataset.stage=st;$('syncT').textContent=title;$('how').textContent=text;const a=$('syncGo'),b=$('syncNo');a.textContent=yes||'';a.hidden=!yes;b.textContent=no||'';b.hidden=!no;
