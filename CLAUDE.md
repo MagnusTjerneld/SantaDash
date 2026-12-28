@@ -20,6 +20,8 @@
 - iPhone sound: `audioSession` is set to playback (silent switch), and the AudioContext is thrown away when the page is hidden or interrupted and made anew by the next button press. Do not go back to resuming the old one.
 - Title music (menu only, after the first press): We Wish You a Merry Christmas as 8-bit chiptune (soft square lead with harmony from the first note, arpeggio, triangle bass, noise drums). The lead must never be a single plain voice; keep a solid centre, since strongly detuned sides cancel on phone speakers, `TITLE` in `src/game.js`.
 - Every bell must be reachable with one extra leap, never on the last beat before a cave. `node tests/bells.js` guards this.
+- Score: 100 points dead on the beat, falling to 10 at the edge of Good, measured from the tap's own time stamp. Five Perfects in a row raise the multiplier one step, up to x4; anything less than Perfect resets it. A bell is 500 times the multiplier. High scores also count for runs that crash, never in Practice. `python3 tests/score.py` guards this.
+- Digits come from Press Start 2P: Pixelify's own 2 and 5 cannot be told apart from 8 and 9.
 - Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.

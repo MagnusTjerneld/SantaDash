@@ -5,6 +5,8 @@
 <style>
 /* Pixelify Sans, SIL Open Font License 1.1, built in so the game needs no network */
 @font-face{font-family:"Pixelify Sans";font-weight:400 700;font-display:block;src:url(data:font/woff2;base64,@@FONT@@) format("woff2")}
+/* its 2 and 5 are hard to tell from other digits, so the digits come from Press Start 2P (also OFL 1.1) */
+@font-face{font-family:"Pixelify Sans";font-weight:400 700;font-display:block;src:url(data:font/woff2;base64,@@DIGITS@@) format("woff2");unicode-range:U+30-39;size-adjust:68%}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#14224f;color:#17121f;font:500 17px/1.25 "Pixelify Sans",monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0}
@@ -22,10 +24,14 @@ button:focus-visible{outline:3px solid #ffe07a;outline-offset:2px}
 #fill{height:100%;width:0;background:repeating-linear-gradient(115deg,#d8232f 0 9px,#fff 9px 18px)}
 #mark{position:absolute;top:-6px;width:4px;height:22px;background:#ffe07a;outline:2px solid #17121f}
 #pc{width:3.2em;text-align:right;font-weight:700;font-size:20px}
+#score{position:absolute;right:12px;top:48px;display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:baseline;justify-items:end;color:#fff;font-weight:700;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
+#mul{display:inline-block;min-width:1.4em;text-align:right;color:#c9d6ea}#mul.m2{color:#9df5b8}#mul.m3{color:#ffe07a}#mul.m4{color:#ff9a8a}
+#meter{grid-column:2;width:34px;height:8px;border:2px solid #17121f;background:#17121faa}#run{height:100%;width:0;background:#ffe07a}
 #pop{position:absolute;font-weight:700;font-size:20px;pointer-events:none;transform:translate(-50%,0);text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 2px #17121f}
 #msg{white-space:pre-line;line-height:1.15;position:absolute;left:12px;right:12px;top:62px;text-align:center;color:#fff;font-weight:700;font-size:28px;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f;pointer-events:none}
 </style>
 <div id="hud" hidden><button id="quit">Menu</button><div id="bar"><div id="fill"></div><div id="mark"></div></div><span id="pc">0%</span></div>
+<div id="score" hidden><span id="pts">0</span><span id="mul">x1</span><div id="meter"><div id="run"></div></div></div>
 <div id="pop"></div>
 <div id="msg" aria-live="polite"></div>
 <style>
@@ -47,7 +53,7 @@ h1 canvas{position:static;height:100%;margin-left:-10px;pointer-events:none}
 #cards b{font-size:20px;white-space:nowrap;gap:6px;display:flex;justify-content:space-between}
 #cards button:disabled{background:#aab6cc;color:#3a3550;box-shadow:inset 0 3px #c3cee0,inset 0 -4px #8493b0;cursor:default;opacity:1}#cards button:disabled em{color:#3a3550}#cards button:disabled i{background:#c3cee0}
 .lock{position:relative;width:20px;height:14px;margin-top:9px;background:#ffd34d;border:3px solid #17121f;flex:none}.lock::before{content:"";position:absolute;left:1px;top:-12px;width:6px;height:9px;border:3px solid #17121f;border-bottom:0}.lock::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:5px;background:#17121f}
-#cards em{display:block;font-style:normal;font-size:15px;font-weight:500;color:#a81624}
+#cards em{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-style:normal;font-size:15px;font-weight:500;color:#a81624}
 #cards i{display:block;height:12px;border:2px solid #17121f;background:#fff;margin:6px 0}
 #cards i::after{content:"";display:block;height:100%;width:var(--p);background:repeating-linear-gradient(115deg,#d8232f 0 8px,#ffd9d9 8px 16px)}
 #cards small{font-size:14px;gap:6px;white-space:nowrap;font-weight:500;display:flex;justify-content:space-between}

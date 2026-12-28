@@ -185,12 +185,18 @@ const pct=()=>Math.max(0,Math.min(100,Math.floor(s.x/lev.w*100)));
 const timing=()=>Math.round(marks.reduce((a,b)=>a+b,0)/lev.press.length);
 const spark=(x,y,n,v,cols=GLIT)=>{for(let i=0;i<n;i++)bits.push({x:x+Math.random()*16-8,y:y+Math.random()*16-8,vx:(Math.random()-.5)*v,vy:(Math.random()-.75)*v,l:.35+Math.random()*.5,c:cols[Math.random()*cols.length|0],z:Math.random()<.3?3:2})};
 const pop=(m,c)=>{const e=$('pop');e.textContent=m;e.style.color=c;e.style.left=PX*cssK+'px';e.style.top=(OY+s.y-62)*cssK+'px';popT=.35};
-let streak=0,passed=0;
-function grade(){const[j,b]=nearest();if(j<0)return;const late=s.x>lev.press[j];offs.push(late?b:-b);const n=()=>streak>2?' '+streak:'';marks[j]=b<.042?100:b<GOOD?70:40;streak=b<GOOD?streak+1:0;
-  b<.042?pop('Perfect'+n(),'#ffe07a'):b<GOOD?pop('Good'+n(),'#9df5b8'):pop(late?'Late':'Early','#ffb3ab');if(b<.042)spark(s.x,s.y,8,170)}
+// ---------- score: the closer to the beat the more points, and a run of Perfects multiplies them ----------
+// 100 points dead on the beat, down to 10 at the edge of Good. Five Perfects in a row for every step of the multiplier, up to x4. A bell is 500.
+const PERFECT=.042,STREAK=5,MAXMUL=4,BELLPTS=500;let score=0,run=0,passed=0,tapAt=null,shown='';
+const worth=e=>Math.max(10,Math.round(100-90*e/GOOD)),mul=()=>Math.min(MAXMUL,1+Math.floor(run/STREAK)),num=n=>n.toLocaleString('en-US');
+function showScore(){const m=mul(),k=score+'|'+run;if(k==shown)return;shown=k;$('pts').textContent=num(score);const e=$('mul');if(e.textContent!='x'+m){const up=+e.textContent.slice(1)<m;e.textContent='x'+m;e.className='m'+m;if(up&&!calm)e.animate([{transform:'scale(1.9)'},{transform:'none'}],{duration:260,easing:'steps(5)'})}$('run').style.width=(m==MAXMUL?100:run%STREAK/STREAK*100)+'%'}
+const highScore=()=>{const r=get(lev);if(prac||lev.tut||score<=(r.score||0))return false;r.score=score;save();return true};
+function grade(){const[j,b]=nearest();if(j<0)return;const at=lev.press[j]/lev.speed,err=tapAt==null?s.x/lev.speed-at:tapAt-at,e=Math.abs(err),late=err>0,good=b<GOOD,perfect=good&&e<PERFECT;offs.push(err);marks[j]=perfect?100:good?70:40;
+  run=perfect?run+1:0;const p=worth(e)*mul();score+=p;const plus=lev.tut?'':' +'+p;
+  perfect?pop('Perfect'+plus,'#ffe07a'):good?pop('Good'+plus,'#9df5b8'):pop((late?'Late':'Early')+plus,'#ffb3ab');if(perfect)spark(s.x,s.y,6+mul()*3,150+mul()*30)}
 let waited=0,msgTimer,offs=[];const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
-function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];
-  mode='play';acc=0;tapped=false;log=[];why=null;zero=null;px=s.x;py=s.y;pre=(ac?Math.max(0,lag()):0)+(cp?.12:.3); /* a breath before the first note, so no beat is lost to speaker delay */streak=passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
+function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];score=cp?cp.score:0;run=cp?cp.run:0;tapAt=null;$('score').hidden=!!lev.tut;showScore();
+  mode='play';acc=0;tapped=false;log=[];why=null;zero=null;px=s.x;py=s.y;pre=(ac?Math.max(0,lag()):0)+(cp?.12:.3); /* a breath before the first note, so no beat is lost to speaker delay */passed=0;tilt=0;next=Math.ceil(s.x/lev.speed/(TB/4));newBest=false;const r=get(lev);oldBest=lev.tut?0:r.best;if(!prac&&!lev.tut){r.tries++;save()}
   $('mark').style.left=oldBest+'%';$('mark').hidden=!oldBest;if(lev.tut)say(lev.secs[s.sec].cap,2600);else say(cp?'':prac?'Practice':lev.name+', try '+r.tries,1500)}
 const canFull=()=>document.fullscreenEnabled&&!document.fullscreenElement;
 async function goFull(){if(!canFull())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
@@ -204,9 +210,9 @@ if(touch)addEventListener('pointerup',goFull,{once:true});
 function play(l){splash=false;$('splash').hidden=true;if(touch)goFull();lev=l;theme();audio();$('menu').hidden=true;$('hud').hidden=false;hold=false;document.activeElement?.blur();start(true)}
 function die(){if(!lev.tut&&cp&&s.x-cp.s.x<lev.speed*1.3&&++cp.f>=3)cp=cp.prev; // a checkpoint you cannot get out of steps back one
   why=WHY?explain():null;mode='dead';wait=why?4:lev.tut?.45:.6;clearTimeout(msgTimer);shake=calm?0:.25;const q=pct(),r=get(lev);if(!prac&&!lev.tut&&q>r.best){r.best=q;newBest=true;save()}
-  $('msg').textContent=(why?why.text+'\n':'')+(lev.tut?'':newBest?'New best '+q+'%':q+'%');spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
+  $('msg').textContent=(why?why.text+'\n':'')+(lev.tut?'':(newBest?'New best '+q+'%':q+'%')+', '+(highScore()?'high score ':'score ')+num(score));spark(s.x,s.y,46,420,[...GLIT,'#c81e2b','#3a2c3c','#ffffff']);sfx(a=>{hiss(a,.28,.5,300);tone(52,a,.3,.3,'square',50)})}
 function win(){mode='win';wait=0;clearTimeout(msgTimer);const up=LEVELS[LEVELS.indexOf(lev)+1],shut=!lev.tut&&up&&!up.tut&&!open(LEVELS.indexOf(up)),r=get(lev),n=got.filter(Boolean).length,q=timing(),nb=!prac&&q>r.timing;if(!prac||lev.tut){r.best=100;r.bells=Math.max(r.bells,n);r.timing=Math.max(r.timing,q);save()}
-  $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached!\nTiming ${q}%${nb?', new record':''}, ${n} of 3 bells`+(shut&&!prac?`\n${up.name} unlocked!`:'');sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
+  $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete\nScore '+num(score):`North Pole reached!\n${highScore()?'New high score':'Score'} ${num(score)}\nTiming ${q}%${nb?', new record':''}, ${n} of 3 bells`+(shut&&!prac?`\n${up.name} unlocked!`:'');sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
 // ---------- splash: Santa hangs in the air until someone presses ----------
 let splash=true;
 // the lights under the logo blink with the title music, or at an easy pace of their own when it is off
@@ -216,7 +222,7 @@ function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu'
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
-  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);if(!open(i))return`<button disabled id="lv${i}"><b><span>${l.name}</span><span class="lock" role="img" aria-label="Locked"></span></b><em>${song(l).title}</em><i style="--p:0%"></i><small><span>Finish ${LEVELS[i-1].name} to unlock</span></small></button>`;return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em>${song(l).title}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
+  $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);if(!open(i))return`<button disabled id="lv${i}"><b><span>${l.name}</span><span class="lock" role="img" aria-label="Locked"></span></b><em>${song(l).title}</em><i style="--p:0%"></i><small><span>Finish ${LEVELS[i-1].name} to unlock</span></small></button>`;return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em><span>${song(l).title}</span>${r.score?`<span>${num(r.score)}</span>`:''}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play(LEVELS[b.dataset.i])};
 // ---------- sync: tap along with a steady click, and the band moves to match ----------
 {const C=.6,COUNT=4;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
@@ -238,13 +244,13 @@ document.addEventListener('click',()=>{if(!splash&&!ac)audio()});
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);
 $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$('prac').textContent=prac?'Practice: on':'Practice: off'};
 $('snd').onclick=()=>{sound=!sound;session();$('snd').textContent='Music: '+(sound?'on':'off')};
-const press=()=>{if(mode=='dead'&&why){if(wait<3.6)return start();
+const press=e=>{if(mode=='dead'&&why){if(wait<3.6)return start();
   // a tap that came just after the crash: say how late it was
-  const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'&&!pre){strum();tapped=true}};
-cv.onpointerdown=e=>{e.preventDefault();press()};addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
+  const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'&&!pre){strum();tapped=true;tapAt=s.x/lev.speed+acc+Math.max(0,Math.min(.05,((e?.timeStamp??p0)-p0)/1000))}} // when the finger landed, not when the next frame came round;
+cv.onpointerdown=e=>{e.preventDefault();press(e)};addEventListener('pointerup',()=>hold=false);addEventListener('pointercancel',()=>hold=false);
 addEventListener('contextmenu',e=>e.preventDefault());
 const K=e=>[' ','ArrowUp','w','W'].includes(e.key);
-addEventListener('keydown',e=>{if(splash){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!='Tab'){e.preventDefault();enter()}return}if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press()});
+addEventListener('keydown',e=>{if(splash){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!='Tab'){e.preventDefault();enter()}return}if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press(e)});
 addEventListener('keyup',e=>{if(K(e))hold=false});addEventListener('blur',()=>hold=false);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;self.__stopSync?.();dropAudio();if(mode!='menu')menu()});
 try{navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state=='interrupted')lostAudio()})}catch{}
@@ -264,14 +270,14 @@ function explain(){const now=s.x/lev.speed,lim=Math.round(GOOD*1000),from=now-1.
   const cause=notes.filter(n=>n.bad).sort((a,b)=>b.t-a.t)[0];
   return{notes,hit:s.hit,text:(cause?cause.say:'All your taps were Good. This is a bug in the game, tell Claude!')+'\nHit '+(look.names[s.hit?.what]||s.hit?.what||'something')+habit()}}
 function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1(lev,s,tapped);tapped=false;
-  if(['switch','swoop','flip','star'].includes(s.act)){grade();spark(s.x-30,s.y,7,130)}
+  if(['switch','swoop','flip','star'].includes(s.act)){grade();spark(s.x-30,s.y,7,130)}tapAt=null;
   if(s.act=='star')spark(s.x,s.y+10,18,280);if(s.act=='portal'){spark(s.x,s.y,26,320);if(lev.tut)say(lev.secs[s.sec].cap,2600);else{pop({S:'Two lines',V:'Gravity!',Z:'Zigzag!'}[s.mode],'#ffffff');popT=.8}}
-  lev.p.forEach((q,i)=>{if(!got[i]&&grab(q,s)){got[i]=true;sfx(a=>{tone(84,a,.1,.2);tone(91,a+.07,.25,.2)});spark(q.x,q.y,18,240,['#ffe07a','#fff'])}});
-  while(passed<lev.press.length&&lev.press[passed]<s.x-lev.speed*.17){if(marks[passed]==null)streak=0;passed++}
+  lev.p.forEach((q,i)=>{if(!got[i]&&grab(q,s)){got[i]=true;const p=BELLPTS*mul();score+=p;if(!lev.tut){pop('Bell +'+num(p),'#ffffff');popT=.7}sfx(a=>{tone(84,a,.1,.2);tone(91,a+.07,.25,.2)});spark(q.x,q.y,18,240,['#ffe07a','#fff'])}});
+  while(passed<lev.press.length&&lev.press[passed]<s.x-lev.speed*.17){if(marks[passed]==null)run=0;passed++}showScore();
   if(dead)return die();
   const safe=s.on||s.mode=='Z'||s.mode=='S'&&s.u>=LT||s.mode=='V'&&s.off<=0&&s.u>=EASE;
-  if(lev.tut){let n=0;while(n<lev.cps.length&&s.x>=lev.cps[n])n++;if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks]}}
-  else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],prev:cp,f:0}}
+  if(lev.tut){let n=0;while(n<lev.cps.length&&s.x>=lev.cps[n])n++;if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],score,run}}
+  else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],score,run,prev:cp,f:0}}
   if(s.x>=lev.w)win()}
 const menuX=()=>Math.round(W*(W>H?.74:.5)); // where he hangs in the menu, and where his glitter comes from
 function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
@@ -359,5 +365,7 @@ size();addEventListener('resize',size);menu();
 (self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>LOOK.chimney(),{timeout:4000});
 let p0=0;function loop(n){update(Math.min((n-p0)/1000||0,.05));p0=n;draw();requestAnimationFrame(loop)}
 sheet.decode().then(()=>requestAnimationFrame(loop));
-if(location.protocol=='file:')self.__dbg={LEVELS,x:()=>[s.x,mode,s.act],played:()=>[played,lev.press.length,ac?.state],frame:(i,b)=>{ // fly the reference run to beat b and freeze there
+if(location.protocol=='file:')self.__dbg={LEVELS,menu,try:(i,off,bells,stay)=>{ // the whole level at once, every tap "off" seconds from the beat, for tests/score.py
+    play(LEVELS[i]);const T=new Map(lev.press.map(x=>[Math.round((x/lev.speed+off)/STEP),x/lev.speed+off]));if(bells)lev.p.forEach(q=>{const a=(q.x-lev.ppb/2)/lev.speed;T.set(Math.round(a/STEP),a)});
+    let n=0;while(mode=='play'){if(T.has(n)){tapped=true;tapAt=T.get(n)}n++;step()}const r={score,end:mode,bells:got.filter(Boolean).length};if(!stay)menu();return r},x:()=>[s.x,mode,s.act],played:()=>[played,lev.press.length,ac?.state],frame:(i,b)=>{ // fly the reference run to beat b and freeze there
   play(LEVELS[i]);const P=new Set(lev.press.map(x=>Math.round(x/lev.speed/STEP)));let n=0;while(s.x<b*lev.ppb&&mode=='play'){tapped=P.has(n++);step()}for(let j=0;j<8;j++)tilt=tilt;const m=mode;if(m=='play'){acc=0;mode='hold'}$('msg').textContent='';return m+' '+timing()}};
