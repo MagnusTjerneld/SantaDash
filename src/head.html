@@ -27,12 +27,13 @@ button:focus-visible{outline:3px solid #ffe07a;outline-offset:2px}
 #score{position:absolute;right:12px;top:48px;display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:baseline;justify-items:end;color:#fff;font-weight:700;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f}
 #mul{display:inline-block;min-width:1.4em;text-align:right;color:#c9d6ea}#mul.m2{color:#9df5b8}#mul.m3{color:#ffe07a}#mul.m4{color:#ff9a8a}
 #meter{grid-column:2;width:34px;height:8px;border:2px solid #17121f;background:#17121faa}#run{height:100%;width:0;background:#ffe07a}
-#pop{position:absolute;font-weight:700;font-size:20px;pointer-events:none;transform:translate(-50%,0);text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 2px #17121f}
+#pop,#cheer{position:absolute;white-space:nowrap;font-weight:700;font-size:20px;pointer-events:none;transform:translate(-50%,0);text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 2px #17121f}
+#cheer{font-size:28px;transform:translate(-100%,0);transform-origin:50% 50%}
 #msg{white-space:pre-line;line-height:1.15;position:absolute;left:12px;right:12px;top:62px;text-align:center;color:#fff;font-weight:700;font-size:28px;text-shadow:2px 0 #17121f,-2px 0 #17121f,0 -2px #17121f,0 3px #17121f,2px 2px #17121f,-2px 2px #17121f;pointer-events:none}
 </style>
 <div id="hud" hidden><button id="quit">Menu</button><div id="bar"><div id="fill"></div><div id="mark"></div></div><span id="pc">0%</span></div>
 <div id="score" hidden><span id="pts">0</span><span id="mul">x1</span><div id="meter"><div id="run"></div></div></div>
-<div id="pop"></div>
+<div id="pop"></div><div id="cheer"></div>
 <div id="msg" aria-live="polite"></div>
 <style>
 #menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;padding:16px;max-width:980px;margin:auto}

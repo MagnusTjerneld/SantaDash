@@ -22,6 +22,7 @@
 - Every bell must be reachable with one extra leap, never on the last beat before a cave. `node tests/bells.js` guards this.
 - Score: 100 points dead on the beat, falling to 10 at the edge of Good, measured from the tap's own time stamp. Five Perfects in a row raise the multiplier one step, up to x4; anything less than Perfect resets it. A bell is 500 times the multiplier. High scores also count for runs that crash, never in Practice. `python3 tests/score.py` guards this.
 - Digits come from Press Start 2P: Pixelify's own 2 and 5 cannot be told apart from 8 and 9.
+- Link preview: `static/share.png` (1200x630) is a photo of the start screen, made by `tools/share.py`. Make a new one if the logo or Santa changes. The address is case-sensitive: /SantaDash/.
 - Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.

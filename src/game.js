@@ -191,8 +191,12 @@ const PERFECT=.042,STREAK=5,MAXMUL=4,BELLPTS=500;let score=0,run=0,passed=0,tapA
 const worth=e=>Math.max(10,Math.round(100-90*e/GOOD)),mul=()=>Math.min(MAXMUL,1+Math.floor(run/STREAK)),num=n=>n.toLocaleString('en-US');
 function showScore(){const m=mul(),k=score+'|'+run;if(k==shown)return;shown=k;$('pts').textContent=num(score);const e=$('mul');if(e.textContent!='x'+m){const up=+e.textContent.slice(1)<m;e.textContent='x'+m;e.className='m'+m;if(up&&!calm)e.animate([{transform:'scale(1.9)'},{transform:'none'}],{duration:260,easing:'steps(5)'})}$('run').style.width=(m==MAXMUL?100:run%STREAK/STREAK*100)+'%'}
 const highScore=()=>{const r=get(lev);if(prac||lev.tut||score<=(r.score||0))return false;r.score=score;save();return true};
-function grade(){const[j,b]=nearest();if(j<0)return;const at=lev.press[j]/lev.speed,err=tapAt==null?s.x/lev.speed-at:tapAt-at,e=Math.abs(err),late=err>0,good=b<GOOD,perfect=good&&e<PERFECT;offs.push(err);marks[j]=perfect?100:good?70:40;
-  run=perfect?run+1:0;const p=worth(e)*mul();score+=p;const plus=lev.tut?'':' +'+p;
+// a new step on the multiplier is announced right by him: below and a little behind, so it never covers the next ring
+const MULCOL=['','#fff','#9df5b8','#ffe07a','#ff9a8a'];let cheerT=0;const cheerAt=()=>{const e=$('cheer');e.style.left=(PX+44)*cssK+'px';e.style.top=(OY+s.y+36)*cssK+'px'};
+function cheer(m){if(lev.tut)return;const e=$('cheer');e.textContent='Streak x'+m+'!';e.style.color=MULCOL[m];cheerT=1.1;cheerAt();if(!calm)e.animate([{scale:.4},{scale:1.35},{scale:1}],{duration:240,easing:'steps(6)'});
+  if(!calm)for(let i=0;i<24;i++){const w=i*TAU/24,v=190+m*30;bits.push({x:s.x+Math.cos(w)*30,y:s.y+Math.sin(w)*22,vx:lev.speed+Math.cos(w)*v,vy:Math.sin(w)*v,l:.55,c:i%2?MULCOL[m]:'#fff',z:3})}}
+function grade(){const[j,b]=nearest();if(j<0)return;const was=mul(),at=lev.press[j]/lev.speed,err=tapAt==null?s.x/lev.speed-at:tapAt-at,e=Math.abs(err),late=err>0,good=b<GOOD,perfect=good&&e<PERFECT;offs.push(err);marks[j]=perfect?100:good?70:40;
+  run=perfect?run+1:0;if(mul()>was)cheer(mul());else if(!run&&cheerT>0)cheerT=1e-9;const p=worth(e)*mul();score+=p;const plus=lev.tut?'':' +'+p;
   perfect?pop('Perfect'+plus,'#ffe07a'):good?pop('Good'+plus,'#9df5b8'):pop((late?'Late':'Early')+plus,'#ffb3ab');if(perfect)spark(s.x,s.y,6+mul()*3,150+mul()*30)}
 let waited=0,msgTimer,offs=[];const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];score=cp?cp.score:0;run=cp?cp.run:0;tapAt=null;$('score').hidden=!!lev.tut;showScore();
@@ -220,7 +224,7 @@ let blink=()=>{};{const c=document.createElement('canvas'),x=c.getContext('2d');
   blink=()=>{const n=calm?0:Math.floor(tBus&&ac?(ac.currentTime-lag()-tZero)/(TE*2):t/.6);if(n==was)return;was=n;x.clearRect(0,0,c.width,c.height);logo(x,0,0,n)};blink();document.querySelector('h1').append(c)}
 function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[77,81,84,89].forEach((m,i)=>pulse(m,a+i*.07,i<3?.065:.3,.07,.5,i>2)))}
 $('splash').onclick=enter;
-function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
+function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('cheer').textContent='';cheerT=0;$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
   $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);if(!open(i))return`<button disabled id="lv${i}"><b><span>${l.name}</span><span class="lock" role="img" aria-label="Locked"></span></b><em>${song(l).title}</em><i style="--p:0%"></i><small><span>Finish ${LEVELS[i-1].name} to unlock</span></small></button>`;return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em><span>${song(l).title}</span>${r.score?`<span>${num(r.score)}</span>`:''}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play(LEVELS[b.dataset.i])};
@@ -280,11 +284,11 @@ function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1
   else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],score,run,prev:cp,f:0}}
   if(s.x>=lev.w)win()}
 const menuX=()=>Math.round(W*(W>H?.74:.5)); // where he hangs in the menu, and where his glitter comes from
-function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
+function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(cheerT>0){cheerT-=dt;const e=$('cheer');if(cheerT<=0||mode!='play'&&mode!='hold')e.textContent='',cheerT=0;else cheerAt()}popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
   titleMusic();if(mode=='menu'&&!splash)blink();
   if(mode=='play'&&pre>0){if(!ac||ac.state=='running'||(waited+=dt)>1)pre=Math.max(0,pre-dt);music()}
   else if(mode=='play'){waited=0;acc+=dt;while(acc>=STEP&&mode=='play'){acc-=STEP;step()}music();
-    if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
+    for(let k=lev.tut?1:mul();k--;)if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
   else if(mode=='dead'){wait-=dt;if(wait<=0)start()}
   else if(mode=='win'){wait+=dt;s.x+=lev.speed*dt;s.y+=(120-s.y)*dt*2;if(Math.random()<dt*9){const q=s.x-PX+Math.random()*W;spark(q,40+Math.random()*130,24,300)}}
   else if(splash){s.x+=14*dt;if(Math.random()<dt*30)bits.push({x:s.x-PX+W/2-150+Math.random()*40,y:H*.56-OY+Math.random()*70-30,vx:-26-Math.random()*30,vy:-18+Math.random()*20,l:1+Math.random(),c:GLIT[Math.random()*5|0],z:Math.random()<.4?3:2})}
@@ -365,7 +369,7 @@ size();addEventListener('resize',size);menu();
 (self.requestIdleCallback||(f=>setTimeout(f,900)))(()=>LOOK.chimney(),{timeout:4000});
 let p0=0;function loop(n){update(Math.min((n-p0)/1000||0,.05));p0=n;draw();requestAnimationFrame(loop)}
 sheet.decode().then(()=>requestAnimationFrame(loop));
-if(location.protocol=='file:')self.__dbg={LEVELS,menu,try:(i,off,bells,stay)=>{ // the whole level at once, every tap "off" seconds from the beat, for tests/score.py
+if(location.protocol=='file:')self.__dbg={LEVELS,menu,play:i=>play(LEVELS[i]),try:(i,off,bells,stay)=>{ // the whole level at once, every tap "off" seconds from the beat, for tests/score.py
     play(LEVELS[i]);const T=new Map(lev.press.map(x=>[Math.round((x/lev.speed+off)/STEP),x/lev.speed+off]));if(bells)lev.p.forEach(q=>{const a=(q.x-lev.ppb/2)/lev.speed;T.set(Math.round(a/STEP),a)});
     let n=0;while(mode=='play'){if(T.has(n)){tapped=true;tapAt=T.get(n)}n++;step()}const r={score,end:mode,bells:got.filter(Boolean).length};if(!stay)menu();return r},x:()=>[s.x,mode,s.act],played:()=>[played,lev.press.length,ac?.state],frame:(i,b)=>{ // fly the reference run to beat b and freeze there
   play(LEVELS[i]);const P=new Set(lev.press.map(x=>Math.round(x/lev.speed/STEP)));let n=0;while(s.x<b*lev.ppb&&mode=='play'){tapped=P.has(n++);step()}for(let j=0;j<8;j++)tilt=tilt;const m=mode;if(m=='play'){acc=0;mode='hold'}$('msg').textContent='';return m+' '+timing()}};

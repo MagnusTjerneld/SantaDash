@@ -8,6 +8,10 @@ game = read("game.js").replace("/*THEMES*/", read("themes.js").replace("const LO
 app = """<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14224f">
+<link rel="canonical" href="https://magnustjerneld.github.io/SantaDash/"><meta name="description" content="A one-button Christmas rhythm game. Stay on the lines, and every tap plays the solo.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Santa Dash"><meta property="og:title" content="Santa Dash"><meta property="og:description" content="A one-button Christmas rhythm game. Stay on the lines, and every tap plays the solo."><meta property="og:url" content="https://magnustjerneld.github.io/SantaDash/">
+<meta property="og:image" content="https://magnustjerneld.github.io/SantaDash/share.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pixel art: a superhero Santa flying over a snowy village under the Santa Dash logo">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Santa Dash"><meta name="twitter:description" content="A one-button Christmas rhythm game. Stay on the lines, and every tap plays the solo."><meta name="twitter:image" content="https://magnustjerneld.github.io/SantaDash/share.png">
 <script>if("serviceWorker" in navigator&&location.protocol!="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))</script>
 </head>"""
 site.mkdir(exist_ok=True)
