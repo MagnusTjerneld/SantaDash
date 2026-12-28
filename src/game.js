@@ -243,8 +243,15 @@ let openSync=()=>{},needSync=()=>false;
  $('dots').innerHTML='<i></i>'.repeat(TAPS);
  const icon=(id,f)=>{const c=$(id),x=c.getContext('2d');c.width=20;c.height=16;f((k,...a)=>R(x,k,...a))},K='#17121f';
  icon('ic1',r=>{r(K,1,5,5,6);r(K,5,3,2,10);r(K,7,1,2,14);r('#d8232f',2,6,4,4);r('#d8232f',6,4,2,8);for(const[a,b,h]of[[11,6,4],[14,4,8],[17,2,12]])r(K,a,b,2,h)});
- // an arrow pressing a button. No hands or fingers here: two attempts both came out rude
- icon('ic2',r=>'......KKKKKKKK....../......KYYYYYYK....../......KYYYYYYK....../...KKKKYYYYYYKKKK.../...KYYYYYYYYYYYYK.../....KYYYYYYYYYYK..../.....KYYYYYYYYK...../......KYYYYYYK....../.......KYYYYK......./........KYYK......../.........KK........./..KKKKKKKKKKKKKKKK../.KRRRRRRRRRRRRRRRRK./.KRRRRRRRRRRRRRRRRK./.KDDDDDDDDDDDDDDDDK./.KKKKKKKKKKKKKKKKKK.'.split('/').forEach((l,y)=>[...l].forEach((k,x)=>{const c={K,R:'#d8232f',D:'#93142c',Y:'#ffd34d'}[k];if(c)r(c,x,y,1,1)})));
+ // a hand in a Santa sleeve coming in at an angle, index finger on the button. The angle, the curled fingers and the thumb are what make it
+ // read as a hand: straight versions, up and down, both came out rude
+ {const c=$('ic2'),x=c.getContext('2d');c.width=42;c.height=35;x.translate(0,3);const S='#ffd9b8',H='#e8ac86';
+  // a rounded limb: dark outline, fill, and a shaded lower right side
+  const limb=(ax,ay,bx,by,q,f,d,line=1)=>{for(let y=-3;y<32;y++)for(let i=0;i<42;i++){const u=Math.max(0,Math.min(1,((i-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2||1))),X=i-ax-u*(bx-ax),Y=y-ay-u*(by-ay),e=Math.hypot(X,Y);if(e<=q)R(x,X+Y>q*.75?d:f,i,y,1,1);else if(e<=q+line)R(x,K,i,y,1,1)}};
+  R(x,K,1,27,24,5);R(x,'#dfe6f1',2,28,22,3);R(x,'#93a2bd',2,30,22,1);R(x,K,4,22,18,6);R(x,'#d8232f',5,23,16,4);R(x,'#ff6a5e',6,23,14,1);R(x,'#93142c',5,26,16,1);
+  limb(33,2,35.5,2.5,4,'#d8232f','#93142c');limb(28.5,2,33.5,7.5,2,'#fff','#c3cee0');
+  limb(27.5,14,24.5,17,2,S,H);limb(24.5,8.5,26.5,10.5,5,S,H);
+  limb(19.5,5.5,16.8,8.6,1.7,S,H);limb(21,8.5,17.8,12,1.8,S,H);limb(23.5,11.5,13.6,21,2,S,H);limb(25,9,24,10.5,2.6,S,S,0);R(x,'#fff',12,21,2,1)}
  icon('ic3',r=>{for(let k=0;k<5;k++)r(K,2+k,7+k,3,4);for(let k=0;k<10;k++)r(K,6+k,11-k,3,4);for(let k=0;k<4;k++)r('#2f9e57',3+k,8+k,1,2);for(let k=0;k<10;k++)r('#2f9e57',7+k,11-k,1,2)});
  // what is on the panel at each stage; buttons wait a moment so that one tap too many presses nothing
  function go(st,title,text,yes,no){stage=st;box.dataset.stage=st;$('syncT').textContent=title;$('how').textContent=text;const a=$('syncGo'),b=$('syncNo');a.textContent=yes||'';a.hidden=!yes;b.textContent=no||'';b.hidden=!no;
