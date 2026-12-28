@@ -224,27 +224,58 @@ let splash=true;
 // the lights under the logo blink with the title music, or at an easy pace of their own when it is off
 let blink=()=>{};{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=LOGO.w;c.height=LOGO.h;let was=null;
   blink=()=>{const n=calm?0:Math.floor(tBus&&ac?(ac.currentTime-lag()-tZero)/(TE*2):t/.6);if(n==was)return;was=n;x.clearRect(0,0,c.width,c.height);logo(x,0,0,n)};blink();document.querySelector('h1').append(c)}
-function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[77,81,84,89].forEach((m,i)=>pulse(m,a+i*.07,i<3?.065:.3,.07,.5,i>2)))}
+function enter(){if(!splash)return;splash=false;$('splash').hidden=true;audio();needSync()?openSync():$('menu').hidden=false;if(touch)goFull();sfx(a=>[77,81,84,89].forEach((m,i)=>pulse(m,a+i*.07,i<3?.065:.3,.07,.5,i>2)))}
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('cheer').textContent='';cheerT=0;$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
   $('cards').innerHTML=LEVELS.map((l,i)=>{if(l.tut)return'';const r=get(l);if(!open(i))return`<button disabled id="lv${i}"><b><span>${l.name}</span><span class="lock" role="img" aria-label="Locked"></span></b><em>${song(l).title}</em><i style="--p:0%"></i><small><span>Finish ${LEVELS[i-1].name} to unlock</span></small></button>`;return`<button data-i="${i}" id="lv${i}"><b><span>${l.name}</span><span>${r.best}%</span></b><em><span>${song(l).title}</span>${r.score?`<span>${num(r.score)}</span>`:''}</em><i style="--p:${r.best}%"></i><small><span>${l.tag}</span><span>${r.bells}/3 bells</span><span>${r.timing?'timing '+r.timing+'%':r.tries+' tries'}</span></small></button>`}).join('')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play(LEVELS[b.dataset.i])};
 // ---------- sync: tap along with a steady click, and the band moves to match ----------
-{const C=.6,COUNT=4;let t0=0,next=0,timer=0,hits=[],on=false;const box=$('sync'),show=()=>{$('syncBtn').textContent='Sync: '+(delay>0?'+':'')+Math.round(delay*1000)+' ms';$('ms').textContent=(delay>0?'+':'')+Math.round(delay*1000)+' ms'};
- const set=v=>{delay=Math.max(-.15,Math.min(.4,v));try{localStorage.setItem('santadash-delay',delay.toFixed(3))}catch{}show()};
- const tick=()=>{while(t0+next*C<ac.currentTime+.2){const a=t0+next*C;tone(next%4?84:96,a,.07,.3,'triangle');hiss(a,.04,.25,3500);next++}
-   if(!hits.length){const q=Math.floor((ac.currentTime-t0-lag())/C),m=q<0?'Get ready':q<COUNT?COUNT-q:'Tap!';if($('tapHere').textContent!=m)$('tapHere').textContent=m;$('tapHere').classList.toggle('count',q>=0&&q<COUNT)}};
- const run=()=>{audio();if(!ac)return;clearInterval(timer);hits=[];next=0;t0=ac.currentTime+.9;on=true;timer=setInterval(tick,50);$('how').textContent='Four clicks count you in. Then tap on every click. Close your eyes if it helps.';$('tapHere').textContent='Get ready'};
- const close=()=>{on=false;clearInterval(timer);box.hidden=true;$('menu').hidden=false};
+// It opens by itself the first time, until it is done or skipped. One thing to read and one thing to press at a time:
+// intro, then a count-in, then twelve taps anywhere on the screen, then the answer.
+let openSync=()=>{},needSync=()=>false;
+{const C=.6,COUNT=4,TAPS=12;let t0=0,next=0,timer=0,hits=[],on=false,stage="intro",early=0,lastTap=0;const box=$('sync'),big=$('tapHere');
+ let state='';try{state=localStorage.getItem('santadash-sync')||(localStorage.getItem('santadash-delay')!=null?'done':'')}catch{}
+ needSync=()=>!state;
+ const mark=v=>{state=v;try{localStorage.setItem('santadash-sync',v)}catch{}show()},ms=()=>(delay>0?'+':'')+Math.round(delay*1000)+' ms';
+ const show=()=>{$('syncBtn').textContent='Sync: '+(state=='done'?ms():'not set');$('ms').textContent=ms()};
+ const set=v=>{delay=Math.max(-.15,Math.min(.4,v));try{localStorage.setItem('santadash-delay',delay.toFixed(3))}catch{}mark('done')};
+ $('dots').innerHTML='<i></i>'.repeat(TAPS);
+ const icon=(id,f)=>{const c=$(id),x=c.getContext('2d');c.width=20;c.height=16;f((k,...a)=>R(x,k,...a))},K='#17121f';
+ icon('ic1',r=>{r(K,1,5,5,6);r(K,5,3,2,10);r(K,7,1,2,14);r('#d8232f',2,6,4,4);r('#d8232f',6,4,2,8);for(const[a,b,h]of[[11,6,4],[14,4,8],[17,2,12]])r(K,a,b,2,h)});
+ icon('ic2',r=>{r(K,7,1,4,10);r('#ffd9b8',8,2,2,9);r(K,5,8,12,8);r('#ffd9b8',6,9,10,5);r('#ffd9b8',8,6,2,5);r(K,10,7,1,4);r(K,13,8,1,3);r('#d8232f',6,14,10,2);r('#e9a800',3,1,2,2);r('#e9a800',13,1,2,2);r('#e9a800',1,5,3,1);r('#e9a800',14,4,3,1)});
+ icon('ic3',r=>{for(let k=0;k<5;k++)r(K,2+k,7+k,3,4);for(let k=0;k<10;k++)r(K,6+k,11-k,3,4);for(let k=0;k<4;k++)r('#2f9e57',3+k,8+k,1,2);for(let k=0;k<10;k++)r('#2f9e57',7+k,11-k,1,2)});
+ // what is on the panel at each stage; buttons wait a moment so that one tap too many presses nothing
+ function go(st,title,text,yes,no){stage=st;box.dataset.stage=st;$('syncT').textContent=title;$('how').textContent=text;const a=$('syncGo'),b=$('syncNo');a.textContent=yes||'';a.hidden=!yes;b.textContent=no||'';b.hidden=!no;
+  $('steps').hidden=st!='intro';big.hidden=$('dots').hidden=!(st=='count'||st=='tap');$('tune').hidden=!(state=='done'&&(st=='intro'||st=='good'));
+  if(st=='good'||st=='bad'||st=='silent'){a.disabled=b.disabled=true;setTimeout(()=>a.disabled=b.disabled=false,900)}else a.disabled=b.disabled=false}
+ const intro=()=>go('intro',state?'Sync the sound':'First, a quick sound check',state=='done'?'Do this again when you change headphones or speaker.':'Turn your sound up. Use the headphones or speaker you will play with.','Start',state=='done'?'Back':'Skip');
+ const stop=()=>{on=false;clearInterval(timer)};
+ const fail=(st,title,text)=>{stop();go(st,title,text,'Try again',state=='done'?'Back':'Skip')};
+ const tick=()=>{if(!ac)return;while(t0+next*C<ac.currentTime+.2){const a=t0+next*C;tone(next%4?84:96,a,.07,.3,'triangle');hiss(a,.04,.25,3500);next++}
+   const q=Math.floor((ac.currentTime-t0-lag())/C);
+   if(stage=='count'){if(q<COUNT)big.textContent=q<0?'...':COUNT-q;else{go('tap','Now tap!','Tap every time you hear the click. Anywhere on the screen.','',state=='done'?'Back':'Skip');big.textContent='TAP';big.classList.remove('count')}}
+   // no taps, or he stopped half way
+   else if(stage=='tap'){const quiet=q-(hits.length?lastTap:COUNT);if(quiet>=10)hits.length?fail('silent','Keep going!','You stopped half way. Tap on every click until all twelve lights are on.'):fail('silent','No taps yet','Could you hear the click? If not: turn the volume up and check that the right headphones or speaker are connected.');else if(quiet>=3)$('how').textContent='Hear the click? Tap along with it, every time.'}};
+ const run=()=>{audio();if(!ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{} // the click must be heard even with the music off
+  clearInterval(timer);hits=[];early=next=0;t0=ac.currentTime+.9;on=true;for(const d of $('dots').children)d.style.background='';go('count','Listen...','Do not tap yet. The clicks count you in.','',state=='done'?'Back':'Skip');big.textContent='...';big.classList.add('count');timer=setInterval(tick,50)};
+ const close=()=>{stop();session();box.hidden=true;$('menu').hidden=false};
  self.__stopSync=()=>{if(!box.hidden)close()};
- const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();if(x<(COUNT-.3)*C)return; // still counting in
-  
-   let d=((x%C)+C)%C;if(d>.42)d-=C;hits.push(d);const left=12-hits.length;$('tapHere').textContent=left>0?left+' to go':'Done';
-   if(left<=0){on=false;clearInterval(timer);const v=hits.slice(2).sort((a,b)=>a-b),m=(v[4]+v[5])/2,spread=v[8]-v[1];if(spread>.13){$('how').textContent='Those taps were too uneven to trust. Try again.';}else{set(m);$('how').textContent='Saved. The band now plays '+(m>=0?Math.round(m*1000)+' ms earlier':Math.round(-m*1000)+' ms later')+', so it reaches your ear on the beat.'}$('tapHere').textContent='Again'}};
- $('syncBtn').onclick=()=>{$('menu').hidden=true;box.hidden=false;run()};$('syncOk').onclick=close;$('less').onclick=()=>set(delay-.01);$('more').onclick=()=>set(delay+.01);$('zero').onclick=()=>set(0);
- $('tapHere').onpointerdown=e=>{e.preventDefault();on?hit(e):run()};
- addEventListener('keydown',e=>{if(box.hidden)return;if(e.key=='Escape')return close();if(e.key==' '&&!e.repeat){e.preventDefault();on?hit(e):run()}});show();self.__sync=location.protocol=='file:'?()=>({t0,C,on,delay,now:ac?.currentTime,known:known()}):undefined}
+ const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();
+   if(x<(COUNT-.3)*C){if(++early>1)$('how').textContent='Not yet! Wait for the count to reach 1.';return} // still counting in
+   if(stage=='count'){big.classList.remove('count');go('tap','Now tap!','Tap every time you hear the click. Anywhere on the screen.','',state=='done'?'Back':'Skip')}
+   let d=((x%C)+C)%C;if(d>.42)d-=C;$('dots').children[hits.length].style.background=LIT[hits.length%5];hits.push(d);lastTap=Math.floor(x/C);big.textContent='TAP';if(!calm)big.animate([{translate:'0 5px'},{translate:'0 0'}],110);
+   if(hits.length<TAPS)return;stop();
+   // the first two are for finding the beat, and one stray tap at either end is forgiven
+   const v=hits.slice(2).sort((a,b)=>a-b),m=(v[4]+v[5])/2,spread=v[8]-v[1];
+   if(spread>.13)return fail('bad','Almost!','Your taps did not line up with the clicks. Tap once for each click, not in between, nice and steady.');
+   set(m);const n=Math.round(Math.abs(m)*1000);go('good','All set!',(n<20?'Your sound is right on time.':m>0?`Your sound reaches you ${n} ms late. The game now makes up for it.`:`You tap ${n} ms ahead of the sound. The game now makes up for it.`)+(m>.26?' That is a lot. Normal for some Bluetooth headphones, otherwise try again.':''),"Let's go!",'Try again')};
+ $('syncBtn').onclick=openSync=()=>{$('menu').hidden=true;box.hidden=false;intro()};
+ const yes=()=>stage=='good'?close():run(),no=()=>{if(stage=='good')return run();if(state!='done')mark('skip');close()};
+ $('syncGo').onclick=yes;$('syncNo').onclick=no;$('less').onclick=()=>set(delay-.01);$('more').onclick=()=>set(delay+.01);$('zero').onclick=()=>set(0);
+ addEventListener('pointerdown',e=>{if(box.hidden||!on||e.target.closest?.('#syncNo'))return;e.preventDefault();hit(e)});
+ addEventListener('keydown',e=>{if(box.hidden)return;if(e.key=='Escape')return no();if(e.key!=' '&&e.key!='Enter'||e.repeat)return;if(on){e.preventDefault();hit(e)}else if(!e.target.closest?.('#sync button')){e.preventDefault();if(!$('syncGo').disabled)yes()}});
+ show();self.__sync=location.protocol=='file:'?()=>({t0,C,on,delay,stage,state,now:ac?.currentTime,known:known()}):undefined}
 // after a trip to the background the old sound is gone, so any press brings the music back
 document.addEventListener('click',()=>{if(!splash&&!ac)audio()});
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);

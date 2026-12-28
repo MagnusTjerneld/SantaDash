@@ -5,7 +5,7 @@ U=(pathlib.Path(__file__).parent.parent/'site/index.html').as_uri()
 # drives the real press handler with exact time stamps, on a clock of its own
 JS='''([lv,off,bell])=>{const T=__dbg.try;return T(lv,off,bell)}'''
 with sync_playwright() as p:
-    b=p.chromium.launch();q=b.new_page(viewport={'width':844,'height':390});er=[];q.on('pageerror',lambda e:er.append(str(e)));q.goto(U);q.wait_for_timeout(400);q.click('#splash')
+    b=p.chromium.launch();q=b.new_page(viewport={'width':844,'height':390});q.add_init_script("localStorage.setItem('santadash-sync','skip')");er=[];q.on('pageerror',lambda e:er.append(str(e)));q.goto(U);q.wait_for_timeout(400);q.click('#splash')
     for lv in range(3):
         r=[(ms,q.evaluate(JS,[lv,ms/1000,False])) for ms in(0,10,20,30,38,60,80)];b1=q.evaluate(JS,[lv,0,True])
         print(['First Flight','Present Rush','Northern Lights'][lv],[(ms,x['score']) for ms,x in r],'| with bells',b1['score'],b1['bells'])

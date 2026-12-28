@@ -6,7 +6,7 @@ FAKE='''const s=new EventTarget();s.type='auto';s.state='inactive';Object.define
 const A=AudioContext;self.AudioContext=class extends A{constructor(o){super(o);__all.push(this);this.gesture=navigator.userActivation.isActive}createOscillator(){__notes++;return super.createOscillator()}};
 let h=false;Object.defineProperty(document,'hidden',{get:()=>h});self.__hide=v=>{h=v;document.dispatchEvent(new Event('visibilitychange'))}'''
 with sync_playwright() as p:
-    b=p.chromium.launch();q=b.new_page(viewport={'width':844,'height':390});er=[];q.on('pageerror',lambda e:er.append(str(e)));q.add_init_script(FAKE);q.goto(U);q.wait_for_timeout(400)
+    b=p.chromium.launch();q=b.new_page(viewport={'width':844,'height':390});q.add_init_script("localStorage.setItem('santadash-sync','skip')");er=[];q.on('pageerror',lambda e:er.append(str(e)));q.add_init_script(FAKE);q.goto(U);q.wait_for_timeout(400)
     look=lambda:q.evaluate('({type:navigator.audioSession.type,made:__all.length,gesture:__all.every(a=>a.gesture),live:__all.filter(a=>a.state=="running").length})')
     def playing(what):
         q.click('#lv0');q.wait_for_timeout(700);n=q.evaluate('__notes');q.wait_for_timeout(900);m=q.evaluate('__notes');r=look();print(what,r,'notes',m-n);assert m>n and r['live']==1 and r['gesture'];return r

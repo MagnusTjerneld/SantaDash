@@ -8,7 +8,7 @@ def serve(port=0):
     s=http.server.ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Q,directory=str(tmp)));threading.Thread(target=s.serve_forever,daemon=True).start();return s
 s=serve();port=s.server_port;url=f'http://localhost:{port}/santadash/'
 with sync_playwright() as p:
-    b=p.chromium.launch();c=b.new_context(viewport={'width':844,'height':390});q=c.new_page();er=[];out=[]
+    b=p.chromium.launch();c=b.new_context(viewport={'width':844,'height':390});q=c.new_page();q.add_init_script("localStorage.setItem('santadash-sync','skip')");er=[];out=[]
     q.on('pageerror',lambda e:er.append(str(e)));q.on('request',lambda r:out.append(r.url) if not r.url.startswith((url,'data:','blob:')) else None)
     q.goto(url);q.evaluate("caches.open('other-game')");q.evaluate("navigator.serviceWorker.ready");q.wait_for_function("navigator.serviceWorker.controller")
     print('chrome says not installable because:',c.new_cdp_session(q).send('Page.getInstallabilityErrors')['installabilityErrors'])

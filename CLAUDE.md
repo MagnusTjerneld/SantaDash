@@ -23,6 +23,8 @@
 - Score: 100 points dead on the beat, falling to 10 at the edge of Good, measured from the tap's own time stamp. The streak counter: Perfect +1, Good halves it (compared with -1 and with a full reset: halving spreads good and sloppy players best), Early, Late or a missed ring resets (Magnus's rule). Every five is one step of the multiplier, up to x4, and the counter stops at 20. A bell is 500 times the multiplier. High scores also count for runs that crash, never in Practice. `python3 tests/score.py` guards this.
 - Digits come from Press Start 2P: Pixelify's own 2 and 5 cannot be told apart from 8 and 9.
 - Link preview: `static/share.png` (1200x630) is a photo of the start screen, made by `tools/share.py`. Make a new one if the logo or Santa changes. The address is case-sensitive: /SantaDash/.
+- Sync opens by itself at the first start until it is done or skipped (`santadash-sync`). It must be foolproof: one instruction and one button at a time, nothing red while he should wait, taps count anywhere on the screen, one tap too many presses nothing. `python3 tests/sync.py` guards this.
+- The font joins f and l into a shape that reads as A: avoid words like fly in the interface.
 - Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.
