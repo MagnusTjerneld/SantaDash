@@ -16,7 +16,7 @@ app = """<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch
 </head>"""
 site.mkdir(exist_ok=True)
 font = base64.b64encode((src / "pixelify-sans.woff2").read_bytes()).decode()
-page = read("head.html").replace("@@FONT@@", font).replace("@@DIGITS@@", base64.b64encode((src / "digits.woff2").read_bytes()).decode()).replace("</head>", app, 1) + "<script>{\n" + read("engine.js") + game + "}</script></body></html>\n"
+page = read("head.html").replace("@@FONT@@", font).replace("@@HAND@@", base64.b64encode((src / "hand.png").read_bytes()).decode()).replace("@@DIGITS@@", base64.b64encode((src / "digits.woff2").read_bytes()).decode()).replace("</head>", app, 1) + "<script>{\n" + read("engine.js") + game + "}</script></body></html>\n"
 (site / "index.html").write_text(page, encoding="utf-8")
 for f in (root / "static").iterdir(): shutil.copy(f, site / f.name)
 version = hashlib.sha256(b"".join(f.read_bytes() for f in [site / "index.html", *sorted((root / "static").iterdir())])).hexdigest()[:12]
