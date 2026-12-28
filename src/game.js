@@ -137,13 +137,26 @@ const sfx=f=>{if(ac&&sound)f(ac.currentTime)};
 const TITLE={verse:{tune:'C-CDCb a-a-a- D-DEDC b-g-g- E-EFED C-a-gg a-D-b- C---g-',harm:'CCC FFF DDD GGG EEE aaC ddG CCC'},
   chorus:{tune:'C-C-C- b---b- C-b-a- g---D- E-D-C- G-g-gg a-D-b- C---g-',harm:'CCC GGG aeD GGG CGa CCC ddG CCC'}};
 const WALTZ=[['verse',0],['verse',1],['chorus',2],['verse',3]].flatMap(([k,full])=>{const T=TITLE[k].tune.split(' '),H=TITLE[k].harm.split(' ');return T.map((b,i)=>({b,h:H[i],full,i}))});
+// the lead: a solid voice in the middle whose colour changes from part to part, and a thin and a hollow one far left and right
+function lead(m,at,len,beat,F,first,q){const v=[.074,.056,.064][beat]??.05,long=len>TE*2.2,wide=[.25,.25,.5,.5][F],o={scoop:first?2:0,swell:long};
+  pulse(m,at,Math.min(len,.07),v*.8,.125,0,{scoop:o.scoop});
+const c=long?2:3; // hardly detuned: more than this and the sides cancel the middle on a phone speaker
+  pulse(m,at,len,v*.68,wide,long,o);pulse(m,at,len,v*.24,.125,long,{...o,pan:-.9,cents:-c});pulse(m,at,len,v*.24,F==2?.25:.5,long,{...o,pan:.9,cents:c});
+  // answers bounce from side to side
+  pulse(m,at+TE*1.5,len*.6,v*.24,.125,0,{pan:.85});pulse(m,at+TE*3,len*.5,v*.13,.125,0,{pan:-.85});
+  if(q!=null)pulse(q,at,len,v*.55,.25,long,{pan:beat%2?-.5:.5,swell:long});
+  // last time round, plain quarter notes kick up an octave on the "and"
+  if(F==3&&len>TE*1.5&&!long)pulse(m+12,at+TE,TE*.6,v*.36,.25,0,{pan:beat==1?-.4:.4})}
 let tBus=null,tNext=0,tZero=0;const TE=60/176/2; // one eighth note
 // a pulse wave with a narrow or a wide duty is what makes those old chips sing
-const PULSE={};function pulse(n,at,len,v,duty=.25,vib=0){const c=ac;if(PULSE.of!=c){for(const k in PULSE)delete PULSE[k];PULSE.of=c}
+const PULSE={};function pulse(n,at,len,v,duty=.25,vib=0,{pan=0,cents=0,scoop=0,swell=0}={}){const c=ac;if(PULSE.of!=c){for(const k in PULSE)delete PULSE[k];PULSE.of=c}
   const w=PULSE[duty]??=(()=>{const N=40,r=new Float32Array(N),q=new Float32Array(N);for(let k=1;k<N;k++){r[k]=2/(k*Math.PI)*Math.sin(TAU*k*duty);q[k]=2/(k*Math.PI)*(1-Math.cos(TAU*k*duty))}return c.createPeriodicWave(r,q,{disableNormalization:true})})();
-  const o=c.createOscillator(),a=c.createGain(),f=440*2**((n-69)/12);o.setPeriodicWave(w);o.frequency.setValueAtTime(f,at);
+  const o=c.createOscillator(),a=c.createGain(),f=440*2**((n-69+cents/100)/12);o.setPeriodicWave(w);o.frequency.setValueAtTime(f,at);
+  if(scoop)for(let k=0;k<4;k++)o.frequency.setValueAtTime(f*2**(-scoop*(1-k/3)/12),at+k*.012); // slides up into the note
+ 
   if(vib)for(let k=.16;k<len;k+=.03)o.frequency.setValueAtTime(f*(1+.007*Math.sin((k-.16)*TAU*6.5)),at+k); // stepped, like a sound driver would
-  a.gain.setValueAtTime(v,at);a.gain.setValueAtTime(v*.72,at+Math.min(.05,len*.3));a.gain.setValueAtTime(v*.55,at+len*.6);a.gain.setValueAtTime(0,at+len);o.connect(a).connect(out);o.start(at);o.stop(at+len+.01)}
+  a.gain.setValueAtTime(v,at);a.gain.setValueAtTime(v*.72,at+Math.min(.05,len*.3));if(swell)a.gain.linearRampToValueAtTime(v*.95,at+len*.75);else a.gain.setValueAtTime(v*.55,at+len*.6);a.gain.setValueAtTime(0,at+len);o.connect(a);
+  if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;a.connect(p).connect(out)}else a.connect(out);o.start(at);o.stop(at+len+.01)}
 function titleStop(){if(!tBus)return;const b=tBus;tBus=null;try{const n=b.context.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.linearRampToValueAtTime(0,n+.12);setTimeout(()=>b.disconnect(),250)}catch{}}
 function titleMusic(){if(!ac||!sound||splash||mode!='menu'||!$('sync').hidden||ac.state!='running')return titleStop();
   if(!tBus||tBus.context!=ac){tBus=ac.createGain();tBus.gain.value=.8;tBus.connect(ac.destination);tNext=-2;tZero=ac.currentTime+.75+2*TE}
@@ -153,9 +166,9 @@ function titleMusic(){if(!ac||!sound||splash||mode!='menu'||!$('sync').hidden||a
     const len=WALTZ.length*6,turn=n>=0&&n%len>=len-2,key=5+(n>=0&&Math.floor((n+2)/len)%2?2:0); // the last beat already belongs to the next key
     if(n<0){if(n==-2){pulse(PIT.g+key,at,TE*1.7,.075);tone(60,at,.09,.2,'triangle',34)}else hiss(at,.04,.05,8000);continue} // the pickup
     const w=WALTZ[Math.floor(n/6)%WALTZ.length],e=n%6,c=ROOT[turn?'G':w.h[e>>1]],m=PIT[w.b[e]],F=w.full,end=w.i==7,R0=c[0]+key;
-    if(m){let k=1;while(e+k<6&&w.b[e+k]=='-')k++;const d=k*TE*.88;pulse(m+key,at,d,.075,F==2?.5:.25,k>2);
-      pulse(m+key,at+TE*1.5,d*.7,.016,.125); // the echo every cartridge had
-      if(F>1){let q=m-3;while(!c.slice(1).some(x=>(c[0]+x-q)%12==0))q--;pulse(q+key,at,d,.036,.25)}}
+    if(m){let k=1;while(e+k<6&&w.b[e+k]=='-')k++;const d=k*TE*(k>1&&e<4?.92:.8);let q=null; // the second voice joins on every beat but the first verse, where it only answers in the last two bars
+      if(e%2==0&&(F||w.i>5)){q=m-3;while(!c.slice(1).some(x=>(c[0]+x-q)%12==0))q--;q+=key}
+      lead(m+key,at,d,e%2?3:e>>1,F,e==0&&w.i%2==0,q)}
     // bass: root on one, then it hops up to the fifth and the octave
     const hop=[0,-1,c[3],-1,12,F>1?c[3]:-1][e];if(hop>=0)tone(R0+hop+(R0<40?12:0),at,TE*(e?1.1:1.8),.17,'triangle');
     // chords as a fast arpeggio, two notes to every eighth
