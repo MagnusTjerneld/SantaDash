@@ -52,7 +52,7 @@ const touch=matchMedia('(pointer:coarse)').matches;
 function size(){
   // always horizontal: an upright phone gets the whole stage turned a quarter
   const turn=touch&&innerHeight>innerWidth,sw=turn?innerHeight:innerWidth,sh=turn?innerWidth:innerHeight,st=$('stage');
-  st.style.width=sw+'px';st.style.height=sh+'px';st.style.transform=turn?`translateX(${innerWidth}px) rotate(90deg)`:'none';st.classList.toggle('short',sh<480);
+  st.style.width=sw+'px';st.style.height=sh+'px';st.style.transform=turn?`translateX(${innerWidth}px) rotate(90deg)`:'none';st.classList.toggle('short',sh<480);st.classList.toggle('slim',sh<480&&sw<740);
   const d=devicePixelRatio||1,w=sw*d,h=sh*d;S=Math.max(1,Math.floor(Math.min(w/440,h/346)));if(S<2&&w>=700&&h>=700)S=2;cssK=S/d;
   W=cv.width=Math.ceil(w/S);H=cv.height=Math.ceil(h/S);cv.style.width=W*S/d+'px';cv.style.height=H*S/d+'px';
   OY=Math.round(H-FIELD-Math.max(26,(H-FIELD)*.38));PX=Math.round(Math.min(W*.28,195));theme()}
@@ -132,27 +132,39 @@ function music(){if(!ac||!sound||mode!='play'||ac.state!='running')return;const 
   zero=zero==null||Math.abs(off-zero)>.06?off:zero+(off-zero)*.01;
   while(zero+next*d<ac.currentTime+.12){const at=zero+next*d;if(at>ac.currentTime-.03)note(next,Math.max(ac.currentTime,at));next++}}
 const sfx=f=>{if(ac&&sound)f(ac.currentTime)};
-// ---------- title music: We Wish You a Merry Christmas as a music box waltz ----------
-// six eighth notes to the bar, "-" holds, one chord per beat, same letters as the levels (g is the G below middle C's octave, H the high G)
+// ---------- title music: We Wish You a Merry Christmas on an imaginary 8-bit console ----------
+// six eighth notes to the bar, "-" holds, one chord per beat, same letters as the levels
 const TITLE={verse:{tune:'C-CDCb a-a-a- D-DEDC b-g-g- E-EFED C-a-gg a-D-b- C---g-',harm:'CCC FFF DDD GGG EEE aaC ddG CCC'},
   chorus:{tune:'C-C-C- b---b- C-b-a- g---D- E-D-C- G-g-gg a-D-b- C---g-',harm:'CCC GGG aeD GGG CGa CCC ddG CCC'}};
-const WALTZ=[['verse',0],['verse',1],['chorus',1],['verse',2]].flatMap(([k,full])=>{const T=TITLE[k].tune.split(' '),H=TITLE[k].harm.split(' ');return T.map((b,i)=>({b,h:H[i],full,i}))});
-let tBus=null,tNext=0,tZero=0;const TE=60/116/2; // one eighth note
+const WALTZ=[['verse',0],['verse',1],['chorus',2],['verse',3]].flatMap(([k,full])=>{const T=TITLE[k].tune.split(' '),H=TITLE[k].harm.split(' ');return T.map((b,i)=>({b,h:H[i],full,i}))});
+let tBus=null,tNext=0,tZero=0;const TE=60/176/2; // one eighth note
+// a pulse wave with a narrow or a wide duty is what makes those old chips sing
+const PULSE={};function pulse(n,at,len,v,duty=.25,vib=0){const c=ac;if(PULSE.of!=c){for(const k in PULSE)delete PULSE[k];PULSE.of=c}
+  const w=PULSE[duty]??=(()=>{const N=40,r=new Float32Array(N),q=new Float32Array(N);for(let k=1;k<N;k++){r[k]=2/(k*Math.PI)*Math.sin(TAU*k*duty);q[k]=2/(k*Math.PI)*(1-Math.cos(TAU*k*duty))}return c.createPeriodicWave(r,q,{disableNormalization:true})})();
+  const o=c.createOscillator(),a=c.createGain(),f=440*2**((n-69)/12);o.setPeriodicWave(w);o.frequency.setValueAtTime(f,at);
+  if(vib)for(let k=.16;k<len;k+=.03)o.frequency.setValueAtTime(f*(1+.007*Math.sin((k-.16)*TAU*6.5)),at+k); // stepped, like a sound driver would
+  a.gain.setValueAtTime(v,at);a.gain.setValueAtTime(v*.72,at+Math.min(.05,len*.3));a.gain.setValueAtTime(v*.55,at+len*.6);a.gain.setValueAtTime(0,at+len);o.connect(a).connect(out);o.start(at);o.stop(at+len+.01)}
 function titleStop(){if(!tBus)return;const b=tBus;tBus=null;try{const n=b.context.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.linearRampToValueAtTime(0,n+.12);setTimeout(()=>b.disconnect(),250)}catch{}}
 function titleMusic(){if(!ac||!sound||splash||mode!='menu'||!$('sync').hidden||ac.state!='running')return titleStop();
   if(!tBus||tBus.context!=ac){tBus=ac.createGain();tBus.gain.value=.8;tBus.connect(ac.destination);tNext=-2;tZero=ac.currentTime+.75+2*TE}
   const keep=out;out=tBus;
   while(tZero+tNext*TE<ac.currentTime+.2){const at=tZero+tNext*TE,n=tNext++;if(at<ac.currentTime)continue; // after a stall, skip what is already past
-    const box=(m,v,d=1.5)=>{tone(m+12,at,d,v,'sine');tone(m+24,at,d*.45,v*.38,'sine');tone(m+31,at,.09,v*.16,'sine')};
-    if(n<0){if(n==-2)box(PIT.g,.1);continue} // the pickup
-    const w=WALTZ[Math.floor(n/6)%WALTZ.length],e=n%6,c=ROOT[w.h[e>>1]],m=PIT[w.b[e]];
-    if(m){box(m,e?.095:.115);
-      // a second voice below, on the beats: the nearest chord note at least a third under the tune
-      if(w.full&&e%2==0){let q=m-3;while(!c.slice(1).some(x=>(c[0]+x-q)%12==0))q--;tone(q+12,at,.9,.045,'sine')}}
-    if(e==0){tone(c[0]+(c[0]<40?12:0),at,TE*4.5,.13,'triangle')}
-    else if(e%2==0)c.slice(1).forEach((x,k)=>tone(c[0]+24+x-(c[0]+x>45?12:0),at+k*.012,TE*1.6,.03,'triangle'));
-    if(w.full==2&&!m)tone(c[0]+48+c[1+(e+w.i)%3],at,.5,.022,'sine'); // last time round, a little snow in the gaps
-    if(w.full&&e%2==0)hiss(at,.07,e?.028:.05,7000)}
+    // plays in F, and a whole step higher every second time round
+    const len=WALTZ.length*6,turn=n>=0&&n%len>=len-2,key=5+(n>=0&&Math.floor((n+2)/len)%2?2:0); // the last beat already belongs to the next key
+    if(n<0){if(n==-2){pulse(PIT.g+key,at,TE*1.7,.075);tone(60,at,.09,.2,'triangle',34)}else hiss(at,.04,.05,8000);continue} // the pickup
+    const w=WALTZ[Math.floor(n/6)%WALTZ.length],e=n%6,c=ROOT[turn?'G':w.h[e>>1]],m=PIT[w.b[e]],F=w.full,end=w.i==7,R0=c[0]+key;
+    if(m){let k=1;while(e+k<6&&w.b[e+k]=='-')k++;const d=k*TE*.88;pulse(m+key,at,d,.075,F==2?.5:.25,k>2);
+      pulse(m+key,at+TE*1.5,d*.7,.016,.125); // the echo every cartridge had
+      if(F>1){let q=m-3;while(!c.slice(1).some(x=>(c[0]+x-q)%12==0))q--;pulse(q+key,at,d,.036,.25)}}
+    // bass: root on one, then it hops up to the fifth and the octave
+    const hop=[0,-1,c[3],-1,12,F>1?c[3]:-1][e];if(hop>=0)tone(R0+hop+(R0<40?12:0),at,TE*(e?1.1:1.8),.17,'triangle');
+    // chords as a fast arpeggio, two notes to every eighth
+    if(F)for(let k=0;k<2;k++){const a=(e*2+k)%4,x=a==3?12:c[1+a];pulse(R0+36+x-(R0>47?12:0),at+k*TE/2,TE*.42,F==3?.02:.024,.125)}
+    // drums: kick on one, snare on two and three, hats between, and a roll into the next part
+    if(e==0||F==3&&e==3)tone(60,at,.1,.26,'triangle',32);
+    if(F&&(e==2||e==4)){hiss(at,.09,.1,1800)}
+    hiss(at,e%2?.025:.04,e%2?.03:.05,8000);
+    if(end&&F&&e>2)for(let k=0;k<2;k++)hiss(at+k*TE/2,.05,.06+e*.012,2200)}
   out=keep}
 // ---------- game ----------
 let pre=0,mode='menu',s=reset(),px=0,py=0,hold=false,tapped=false,t=0,acc=0,wait=0,got=[],bits=[],prac=false,cp=null,shake=0,newBest=false,oldBest=0,marks=[],popT=0,tilt=0;
@@ -185,7 +197,7 @@ function win(){mode='win';wait=0;clearTimeout(msgTimer);const up=LEVELS[LEVELS.i
 // ---------- splash: Santa hangs in the air until someone presses ----------
 let splash=true;
 {const c=document.createElement('canvas');c.width=LOGO.w;c.height=LOGO.h;logo(c.getContext('2d'),0,0,0);document.querySelector('h1').append(c)}
-function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[72,76,79,84].forEach((m,i)=>{tone(m,a+i*.09,.4,.13,'triangle');tone(m+12,a+i*.09,.25,.05,'sine')}))}
+function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[77,81,84,89].forEach((m,i)=>pulse(m,a+i*.07,i<3?.065:.3,.07,.25,i>2)))}
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
   $('school').classList.toggle('r',get(LEVELS[3]).best<100);
@@ -246,6 +258,7 @@ function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1
   if(lev.tut){let n=0;while(n<lev.cps.length&&s.x>=lev.cps[n])n++;if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks]}}
   else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],prev:cp,f:0}}
   if(s.x>=lev.w)win()}
+const menuX=()=>Math.round(W*(W>H?.74:.5)); // where he hangs in the menu, and where his glitter comes from
 function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
   titleMusic();
   if(mode=='play'&&pre>0){if(!ac||ac.state=='running'||(waited+=dt)>1)pre=Math.max(0,pre-dt);music()}
@@ -254,8 +267,8 @@ function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$
   else if(mode=='dead'){wait-=dt;if(wait<=0)start()}
   else if(mode=='win'){wait+=dt;s.x+=lev.speed*dt;s.y+=(120-s.y)*dt*2;if(Math.random()<dt*9){const q=s.x-PX+Math.random()*W;spark(q,40+Math.random()*130,24,300)}}
   else if(splash){s.x+=14*dt;if(Math.random()<dt*30)bits.push({x:s.x-PX+W/2-150+Math.random()*40,y:H*.56-OY+Math.random()*70-30,vx:-26-Math.random()*30,vy:-18+Math.random()*20,l:1+Math.random(),c:GLIT[Math.random()*5|0],z:Math.random()<.4?3:2})}
-  else{s.x+=70*dt;s.y=H*.27-OY+Math.sin(t*2)*8;if(Math.random()<dt*24)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*20,vx:-30,vy:Math.random()*20,l:.8,c:GLIT[Math.random()*5|0],z:2})}
-  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(splash?14:300)*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
+  else{s.x+=70*dt;s.y=H*.27-OY+Math.sin(t*2)*8;if(Math.random()<dt*24)bits.push({x:s.x-PX+menuX()-48+Math.random()*12,y:s.y-6+Math.random()*24,vx:-40-Math.random()*40,vy:-8+Math.random()*16,l:.7+Math.random()*.7,c:GLIT[Math.random()*5|0],z:2})}
+  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(mode=='menu'?14:300)*dt;b.l-=dt}bits=bits.filter(b=>b.l>0);
   for(const f of flakes){f.x-=(mode=='play'?90:16)*f.z*dt;f.y+=(look.dust?-7:26)*f.z*dt;if(f.y<0)f.y+=H;f.x=(f.x%W+W)%W;f.y%=H}}
 // ---------- drawing ----------
 const hash=n=>((n*7919)%97+97)%97;
@@ -322,7 +335,7 @@ function draw(){g.imageSmoothingEnabled=false;const k=mode=='play'?acc/STEP:1,sx
     for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,x0+i*z,y0+Math.round((i-FW/2)*z*tl),4*z,FH*z);
     logo(g,Math.round((W-LOGO.w)/2),Math.max(4,Math.round(H*.035)),t/.8)}
   else if(mode!='dead'){const f=t%3>2.87?4:(t*(mode=='play'?14:8)|0)%4,vy=mode=='play'?(s.y-py)/STEP:0,want=Math.max(-.46,Math.min(.46,vy/620));tilt+=(want-tilt)*.35;
-    const cx=mode=='menu'?Math.round(W*(W>H?.74:.5)):PX,y0=Math.round(OY+sy-FH/2-2+(mode=='play'&&!calm&&Math.abs(vy)<1?Math.sin(t*5)*2.5:0));
+    const cx=mode=='menu'?menuX():PX,y0=Math.round(OY+sy-FH/2-2+(mode=='play'&&!calm&&Math.abs(vy)<1?Math.sin(t*5)*2.5:0));
     for(let i=0;i<FW;i+=4)g.drawImage(sheet,f*FW+i,0,4,FH,Math.round(cx-FW/2+i),y0+Math.round((i-FW/2)*tilt),4,FH)} // tilt in 4 px strips keeps every pixel square
   for(const f of flakes)if(!look.dust||f.z<1)R(g,look.flake,f.x,f.y,f.z>1.15?2:1,f.z>1.15?2:1);
   g.setTransform(1,0,0,1,0,0);if(mode!='menu'){const q=pct();if($('pc').textContent!=q+'%')$('pc').textContent=q+'%';$('fill').style.width=Math.min(100,s.x/lev.w*100)+'%'}}
