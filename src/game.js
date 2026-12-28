@@ -209,7 +209,9 @@ function win(){mode='win';wait=0;clearTimeout(msgTimer);const up=LEVELS[LEVELS.i
   $('msg').textContent=lev.tut?`Flight School passed! Timing ${q}%`:prac?'Practice complete':`North Pole reached!\nTiming ${q}%${nb?', new record':''}, ${n} of 3 bells`+(shut&&!prac?`\n${up.name} unlocked!`:'');sfx(a=>[72,76,79,84,88].forEach((m,i)=>tone(m+lev.key,a+i*.1,.4,.18)))}
 // ---------- splash: Santa hangs in the air until someone presses ----------
 let splash=true;
-{const c=document.createElement('canvas');c.width=LOGO.w;c.height=LOGO.h;logo(c.getContext('2d'),0,0,0);document.querySelector('h1').append(c)}
+// the lights under the logo blink with the title music, or at an easy pace of their own when it is off
+let blink=()=>{};{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=LOGO.w;c.height=LOGO.h;let was=null;
+  blink=()=>{const n=calm?0:Math.floor(tBus&&ac?(ac.currentTime-lag()-tZero)/(TE*2):t/.6);if(n==was)return;was=n;x.clearRect(0,0,c.width,c.height);logo(x,0,0,n)};blink();document.querySelector('h1').append(c)}
 function enter(){if(!splash)return;splash=false;$('splash').hidden=true;$('menu').hidden=false;audio();if(touch)goFull();sfx(a=>[77,81,84,89].forEach((m,i)=>pulse(m,a+i*.07,i<3?.065:.3,.07,.5,i>2)))}
 $('splash').onclick=enter;
 function menu(){mode='menu';s=reset();bits=[];hold=false;$('msg').textContent='';$('pop').textContent='';$('hud').hidden=true;$('menu').hidden=splash;
@@ -273,7 +275,7 @@ function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1
   if(s.x>=lev.w)win()}
 const menuX=()=>Math.round(W*(W>H?.74:.5)); // where he hangs in the menu, and where his glitter comes from
 function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
-  titleMusic();
+  titleMusic();if(mode=='menu'&&!splash)blink();
   if(mode=='play'&&pre>0){if(!ac||ac.state=='running'||(waited+=dt)>1)pre=Math.max(0,pre-dt);music()}
   else if(mode=='play'){waited=0;acc+=dt;while(acc>=STEP&&mode=='play'){acc-=STEP;step()}music();
     if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
