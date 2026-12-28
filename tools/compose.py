@@ -12,9 +12,9 @@ IN, IN2, IN8 = '....x...', '....x.x.', '....xxx.'                # way in after 
 SONGS = {
  'first': [('S', A, A, Q, H), ('V', IN, H, A, H), ('T', 'easy'), ('S', IN2, A, E, A), ('V', H, S1, A, S1), ('S', A, F, A, K), ('B', 'easy'), ('V', IN, Q, S2, H), ('S', K, A, K, A)],
  # Deck the Halls: two bars of quarters, then "fa la la la la, la la la"
- 'chimney': [('S', Q, Q, M, A), ('V', Q, S3, Q, S1), ('T', 'mid'), ('S', IN2, Q, M, A), ('V', S2, Q, S2, H), ('S', K, Q, M, A), ('B', 'mid'), ('S', IN8, Q, M, A)],
+ 'chimney': [('S', Q, Q, M, A), ('V', Q, S3, A, S1), ('T', 'mid'), ('S', IN2, Q, M, A), ('V', S2, Q, S2, H), ('S', K, Q, M, A), ('B', 'mid'), ('S', IN8, Q, M, A)],
  # God Rest Ye Merry Gentlemen: walking quarters, with runs growing out of them
- 'aurora': [('S', Q, Q, Q, H), ('V', Q, S2, Q, S1), ('T', 'hard'), ('S', IN2, K, Q, H), ('V', S2, S4, S2, H), ('B', 'hard'), ('V', IN2, S2, Q, S1), ('S', Q, N, K, H), ('T', 'wild'), ('S', IN8, K, N, A)]}
+ 'aurora': [('S', Q, Q, Q, H), ('V', Q, S2, A, S1), ('T', 'hard'), ('S', IN2, K, Q, H), ('V', S2, S4, S2, H), ('B', 'hard'), ('V', IN2, S2, Q, S1), ('S', Q, N, K, H), ('T', 'wild'), ('S', IN8, K, N, A)]}
 VERSION = {'first': 3, 'chimney': 4, 'aurora': 4}  # raise when a level changes, so old records do not carry over
 CAVE = {'easy': ([IN, IN2], [H, A, Q]), 'mid': ([IN2, IN8], [Q, E, F, A, K]), 'hard': ([IN8], [K, P, N, E, Q, M]), 'wild': ([IN8], [K, N, O, P])}
 used = set()
@@ -48,7 +48,7 @@ def build(id):
             for p, q in zip(taps, taps[1:] + [32]):
                 if q - p == 4 and c[p] == 'x': bells.append((i, p + 2))
         out.append([m, c])
-    for j in range(3): i, k = bells[round(j * (len(bells) - 1) / 2)]; out[i][1][k] = 'g'
+    for j in range(3): i, k = bells[round(j * (len(bells) - 1) / 2)]; out[i][1][k] = 'g'; assert not (k == 30 and SONGS[id][i + 1][0] in 'TB'), (id, 'bell right before a cave: he would land in the wall')
     out[0][1] = list('.' * 16) + out[0][1]; out[-1][1] += list('t.......' + '.' * 8)  # intro, and a last note on the one
     return [(m, ' '.join(''.join(c)[k:k + 8] for k in range(0, len(c), 8))) for m, c in out]
 if __name__ == '__main__':

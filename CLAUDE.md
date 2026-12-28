@@ -19,6 +19,7 @@
 - Level 2's room is painted in `src/hall.js`: material plus brightness, light sources added, then dithered to six-colour ramps. That is the quality bar for backgrounds. Flat shapes were rejected as quick and dirty.
 - iPhone sound: `audioSession` is set to playback (silent switch), and the AudioContext is thrown away when the page is hidden or interrupted and made anew by the next button press. Do not go back to resuming the old one.
 - Title music (menu only, after the first press): We Wish You a Merry Christmas as 8-bit chiptune (soft square lead with harmony from the first note, arpeggio, triangle bass, noise drums). The lead must never be a single plain voice; keep a solid centre, since strongly detuned sides cancel on phone speakers, `TITLE` in `src/game.js`.
+- Every bell must be reachable with one extra leap, never on the last beat before a cave. `node tests/bells.js` guards this.
 - Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.

@@ -23,7 +23,7 @@ const LEVELS=[
  ['S','ttt.ttt. t.t.t.-. ttt.ttt. t.t.t... t....... ........']]},
 {id:'chimney-4',sky:'chimney',song:'deck',name:'Present Rush',tag:'Harder',speed:350,key:-2,gap:58,off:.58,chart:[
  ['S','........ ........ t.t.t.t. t.t.t.t. ttttt.-. t.t.t...'],
- ['V','x.x.x.x. ro..x.x. x.x.x.x. ro..x.g.'],
+ ['V','x.x.x.x. ro..x.x. x.x.x.g. ro..x...'],
  ['T','uuuudduu dduudduu dduudddd uudduudd'],
  ['S','....t.t. t.t.t.t. ttttt.-. t.t.t...'],
  ['V','ro..ro.. x.x.x.x. ro..ro.. x.g.x.g.'],
@@ -32,10 +32,10 @@ const LEVELS=[
  ['S','....ttt. t.t.t.t. ttttt.-. t.t.t... t....... ........']]},
 {id:'aurora-4',sky:'aurora',song:'godrest',name:'Northern Lights',tag:'Brutal',speed:390,key:3,gap:58,off:.56,chart:[
  ['S','........ ........ t.t.t.t. t.t.t.t. t.t.t.t. t.-.t...'],
- ['V','x.x.x.x. ro..ro.. x.x.x.x. ro..x.g.'],
+ ['V','x.x.x.x. ro..ro.. x.x.x.g. ro..x...'],
  ['T','uuuududd uduududd ududuudd uduududd'],
  ['S','....t.t. ttt.ttt. t.t.t.t. t.-.t...'],
- ['V','ro..ro.. x.x.ro.. ro..ro.. x...x.g.'],
+ ['V','ro..ro.. x.x.ro.. ro..ro.. x.g.x...'],
  ['B','uuuududd uduududd uduudddd uduududd'],
  ['V','....x.x. ro..ro.. x.x.x.x. ro..x.g.'],
  ['S','t.t.t.t. ttttt.t. ttt.ttt. t.-.t...'],

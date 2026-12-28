@@ -28,6 +28,8 @@ jobs:
         run: node tests/fair.js
       - name: Check that every tap is musical
         run: node tests/music.js
+      - name: Check that every bell can be reached
+        run: node tests/bells.js
       - name: Build
         run: python3 build.py
       - uses: actions/configure-pages@v5
