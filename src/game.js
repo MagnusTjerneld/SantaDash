@@ -186,17 +186,19 @@ const timing=()=>Math.round(marks.reduce((a,b)=>a+b,0)/lev.press.length);
 const spark=(x,y,n,v,cols=GLIT)=>{for(let i=0;i<n;i++)bits.push({x:x+Math.random()*16-8,y:y+Math.random()*16-8,vx:(Math.random()-.5)*v,vy:(Math.random()-.75)*v,l:.35+Math.random()*.5,c:cols[Math.random()*cols.length|0],z:Math.random()<.3?3:2})};
 const pop=(m,c)=>{const e=$('pop');e.textContent=m;e.style.color=c;e.style.left=PX*cssK+'px';e.style.top=(OY+s.y-62)*cssK+'px';popT=.35};
 // ---------- score: the closer to the beat the more points, and a run of Perfects multiplies them ----------
-// 100 points dead on the beat, down to 10 at the edge of Good. Five Perfects in a row for every step of the multiplier, up to x4. A bell is 500.
-const PERFECT=.042,STREAK=5,MAXMUL=4,BELLPTS=500;let score=0,run=0,passed=0,tapAt=null,shown='';
+// 100 points dead on the beat, down to 10 at the edge of Good. A bell is 500.
+// The streak: Perfect adds one, Good halves it, Early, Late or a missed ring starts over. Five for every step of the multiplier, up to x4,
+// and never more than one full step in the bank, so a Good is always felt.
+const PERFECT=.042,STREAK=5,MAXMUL=4,FULL=STREAK*MAXMUL,BELLPTS=500;let score=0,run=0,passed=0,tapAt=null,shown='';
 const worth=e=>Math.max(10,Math.round(100-90*e/GOOD)),mul=()=>Math.min(MAXMUL,1+Math.floor(run/STREAK)),num=n=>n.toLocaleString('en-US');
-function showScore(){const m=mul(),k=score+'|'+run;if(k==shown)return;shown=k;$('pts').textContent=num(score);const e=$('mul');if(e.textContent!='x'+m){const up=+e.textContent.slice(1)<m;e.textContent='x'+m;e.className='m'+m;if(up&&!calm)e.animate([{transform:'scale(1.9)'},{transform:'none'}],{duration:260,easing:'steps(5)'})}$('run').style.width=(m==MAXMUL?100:run%STREAK/STREAK*100)+'%'}
+function showScore(){const m=mul(),k=score+'|'+run;if(k==shown)return;shown=k;$('pts').textContent=num(score);const e=$('mul');if(e.textContent!='x'+m){const up=+e.textContent.slice(1)<m;e.textContent='x'+m;e.className='m'+m;if(up&&!calm)e.animate([{transform:'scale(1.9)'},{transform:'none'}],{duration:260,easing:'steps(5)'})}$('run').style.width=((run-(m-1)*STREAK)/STREAK*100)+'%'}
 const highScore=()=>{const r=get(lev);if(prac||lev.tut||score<=(r.score||0))return false;r.score=score;save();return true};
 // a new step on the multiplier is announced right by him: below and a little behind, so it never covers the next ring
-const MULCOL=['','#fff','#9df5b8','#ffe07a','#ff9a8a'];let cheerT=0;const cheerAt=()=>{const e=$('cheer');e.style.left=(PX+44)*cssK+'px';e.style.top=(OY+s.y+36)*cssK+'px'};
-function cheer(m){if(lev.tut)return;const e=$('cheer');e.textContent='Streak x'+m+'!';e.style.color=MULCOL[m];cheerT=1.1;cheerAt();if(!calm)e.animate([{scale:.4},{scale:1.35},{scale:1}],{duration:240,easing:'steps(6)'});
+const MULCOL=['','#fff','#9df5b8','#ffe07a','#ff9a8a'];let cheerT=0,cheered=[0,0];const cheerAt=()=>{const e=$('cheer');e.style.left=(PX+44)*cssK+'px';e.style.top=(OY+s.y+36)*cssK+'px'};
+function cheer(m){if(lev.tut||cheered[0]==m&&t-cheered[1]<3)return;cheered=[m,t]; /* wobbling on the edge of a step is not news */const e=$('cheer');e.textContent='Streak x'+m+'!';e.style.color=MULCOL[m];cheerT=1.1;cheerAt();if(!calm)e.animate([{scale:.4},{scale:1.35},{scale:1}],{duration:240,easing:'steps(6)'});
   if(!calm)for(let i=0;i<24;i++){const w=i*TAU/24,v=190+m*30;bits.push({x:s.x+Math.cos(w)*30,y:s.y+Math.sin(w)*22,vx:lev.speed+Math.cos(w)*v,vy:Math.sin(w)*v,l:.55,c:i%2?MULCOL[m]:'#fff',z:3})}}
 function grade(){const[j,b]=nearest();if(j<0)return;const was=mul(),at=lev.press[j]/lev.speed,err=tapAt==null?s.x/lev.speed-at:tapAt-at,e=Math.abs(err),late=err>0,good=b<GOOD,perfect=good&&e<PERFECT;offs.push(err);marks[j]=perfect?100:good?70:40;
-  run=perfect?run+1:0;if(mul()>was)cheer(mul());else if(!run&&cheerT>0)cheerT=1e-9;const p=worth(e)*mul();score+=p;const plus=lev.tut?'':' +'+p;
+  run=perfect?Math.min(FULL,run+1):good?run>>1:0;if(mul()>was)cheer(mul());else if(mul()<was)cheerT=Math.min(cheerT,1e-9);const p=worth(e)*mul();score+=p;const plus=lev.tut?'':' +'+p;
   perfect?pop('Perfect'+plus,'#ffe07a'):good?pop('Good'+plus,'#9df5b8'):pop((late?'Late':'Early')+plus,'#ffb3ab');if(perfect)spark(s.x,s.y,6+mul()*3,150+mul()*30)}
 let waited=0,msgTimer,offs=[];const say=(m,ms)=>{clearTimeout(msgTimer);$('msg').textContent=m;if(ms)msgTimer=setTimeout(()=>{if(mode=='play')$('msg').textContent=''},ms)};
 function start(fresh){if(fresh)cp=null;s=cp?{...cp.s}:reset();got=cp?[...cp.got]:lev.p.map(()=>false);marks=cp?[...cp.marks]:[];score=cp?cp.score:0;run=cp?cp.run:0;tapAt=null;$('score').hidden=!!lev.tut;showScore();
@@ -370,6 +372,6 @@ size();addEventListener('resize',size);menu();
 let p0=0;function loop(n){update(Math.min((n-p0)/1000||0,.05));p0=n;draw();requestAnimationFrame(loop)}
 sheet.decode().then(()=>requestAnimationFrame(loop));
 if(location.protocol=='file:')self.__dbg={LEVELS,menu,play:i=>play(LEVELS[i]),try:(i,off,bells,stay)=>{ // the whole level at once, every tap "off" seconds from the beat, for tests/score.py
-    play(LEVELS[i]);const T=new Map(lev.press.map(x=>[Math.round((x/lev.speed+off)/STEP),x/lev.speed+off]));if(bells)lev.p.forEach(q=>{const a=(q.x-lev.ppb/2)/lev.speed;T.set(Math.round(a/STEP),a)});
+    play(LEVELS[i]);const T=new Map(lev.press.map((x,k)=>{const a=x/lev.speed+(off.length?off[k%off.length]:off);return[Math.round(a/STEP),a]}));if(bells)lev.p.forEach(q=>{const a=(q.x-lev.ppb/2)/lev.speed;T.set(Math.round(a/STEP),a)});
     let n=0;while(mode=='play'){if(T.has(n)){tapped=true;tapAt=T.get(n)}n++;step()}const r={score,end:mode,bells:got.filter(Boolean).length};if(!stay)menu();return r},x:()=>[s.x,mode,s.act],played:()=>[played,lev.press.length,ac?.state],frame:(i,b)=>{ // fly the reference run to beat b and freeze there
   play(LEVELS[i]);const P=new Set(lev.press.map(x=>Math.round(x/lev.speed/STEP)));let n=0;while(s.x<b*lev.ppb&&mode=='play'){tapped=P.has(n++);step()}for(let j=0;j<8;j++)tilt=tilt;const m=mode;if(m=='play'){acc=0;mode='hold'}$('msg').textContent='';return m+' '+timing()}};

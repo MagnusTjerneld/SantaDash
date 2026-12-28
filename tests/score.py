@@ -11,4 +11,7 @@ with sync_playwright() as p:
         print(['First Flight','Present Rush','Northern Lights'][lv],[(ms,x['score']) for ms,x in r],'| with bells',b1['score'],b1['bells'])
         v=[x['score'] for _,x in r];assert all(x['end']=='win' for _,x in r) and v==sorted(v,reverse=True) and len(set(v))==len(v);assert b1['bells']==3 and b1['end']=='win' and v[0]+1500<=b1['score']<=v[0]+6000,(b1,v[0])
         assert q.evaluate(JS,[lv,-.03,False])['score']>0
+    # Perfect adds one, Good halves: nine Perfect to a Good lives between x2 and x4, half and half stays at x1
+    T=lambda o:q.evaluate(JS,[1,o,False])['score']
+    up,even,down=T([0]*9+[.06]),T([0,.06]),T([.06,.06,.06,0]);print('9 Perfect to 1 Good:',up,'| 1 to 1:',even,'| 1 to 3:',down);assert 25000<up<44000 and even<10000 and down<even
     q.evaluate('__dbg.menu()');q.wait_for_timeout(200);print(q.inner_text('#cards').replace('\n',' | '),er);assert not er
