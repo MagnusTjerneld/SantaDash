@@ -14,4 +14,9 @@ const g=read('src/game.js'),G=new Function(read('src/engine.js')+g.slice(g.index
 for(const l of G.LEVELS){const c={};let same=0;l.press.forEach((x,i)=>{const h=Math.round(x/l.ppb*2),u=G.under(l,h),n=l.notes[i]-l.key;if(i&&l.notes[i]==l.notes[i-1])same++;
     const inC=m=>{const c=G.chord(l,h);return c.slice(1).some(q=>(c[0]+q-m)%12==0)||c[2]==4&&c[0]%12==2&&(m-c[0])%12==10};if(!inC(n)&&(!u||inC(u)))fail('solo note outside the chord at bar '+((h>>3)+1));if(!u)return;const k=KIND[((n-u)%12+12)%12];c[k]=(c[k]||0)+1;if(k=='SEMITONE')fail(l.name+': solo clashes with the tune at bar '+((h>>3)+1))});
   console.log(l.name.padEnd(16),'solo against tune',JSON.stringify(c),'repeats',same)}
+// the title waltz: every bar has six eighths and three chords, and the tune sits in its chord on every first beat
+{const g=require('fs').readFileSync(__dirname+'/../src/game.js','utf8'),{TITLE,PIT,ROOT}=new Function(g.slice(g.indexOf('const PIT='),g.indexOf('const song='))+g.slice(g.indexOf('const TITLE='),g.indexOf('const WALTZ='))+';return{TITLE,PIT,ROOT}')();let bad=0;
+ for(const k in TITLE){const T=TITLE[k].tune.split(' '),H=TITLE[k].harm.split(' ');if(T.length!=8||H.length!=8)bad++;T.forEach((b,i)=>{if(b.length!=6||H[i].length!=3)bad++;for(const e of[0,2,4]){const m=PIT[b[e]];if(!m)continue;const c=ROOT[H[i][e>>1]];if(!c.slice(1).some(x=>(c[0]+x-m)%12==0)){console.log('title',k,'bar',i+1,'beat',e/2+1,b[e],'over',H[i][e>>1]);if(!e)bad++}}})}
+ console.log(bad?'TITLE WRONG':'title waltz fits its chords');if(bad)process.exit(1)}
 console.log(bad?'NOT OK':'all on whole, half, quarter or paired eighth notes');process.exit(bad);
+

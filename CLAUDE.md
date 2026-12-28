@@ -17,6 +17,8 @@
 - Each level has its own look in `src/themes.js`: snowy village, great hall with chimneys, the Arctic, gingerbread land. Paint only, never hitboxes. Backgrounds stay muted, and nothing in them may look like an obstacle (no round things at flying height).
 - Installable and fully offline (`static/sw.js`). Never load anything from another site. `python3 tests/offline.py` guards this.
 - Level 2's room is painted in `src/hall.js`: material plus brightness, light sources added, then dithered to six-colour ramps. That is the quality bar for backgrounds. Flat shapes were rejected as quick and dirty.
+- iPhone sound: `audioSession` is set to playback (silent switch), and the AudioContext is thrown away when the page is hidden or interrupted and made anew by the next button press. Do not go back to resuming the old one.
+- Title music (menu only, after the first press): We Wish You a Merry Christmas as a music box waltz, `TITLE` in `src/game.js`.
 - Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.

@@ -64,7 +64,13 @@ const open=i=>i<1||LEVELS[i].tut||get(LEVELS[i]).tries>0||get(LEVELS[i-1]).best>
 const save=()=>{try{localStorage.setItem('santadash2',JSON.stringify(rec))}catch{}};
 // ---------- music: notes are placed from game time, so it cannot drift from the level ----------
 let ac,out,noise,sound=true,next=0;
-function audio(){if(ac)return ac.resume();try{ac=new(self.AudioContext||webkitAudioContext)({latencyHint:'interactive'});out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+// iPhone: "playback" is what makes a game heard with the silent switch on. With the music off we step back and let other apps play.
+const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=sound?'playback':'ambient'}catch{}};
+// iPhone can come back from the background, a call or an alarm with sound that says it is running but is silent.
+// So never wake an old one: throw it away, and the next press of a button makes a new one.
+function dropAudio(){const a=ac;ac=null;zero=null;if(a){a.onstatechange=null;a.close?.().catch(()=>{})}}
+function lostAudio(){if(!ac)return;dropAudio();self.__stopSync?.();if(mode!='menu')menu()}
+function audio(){session();if(ac)return ac.resume().catch(()=>{});try{ac=new(self.AudioContext||webkitAudioContext)({latencyHint:'interactive'});let ran=false;ac.onstatechange=()=>{if(ac?.state=='running')ran=true;else if(ran)lostAudio()};ac.resume?.().catch(()=>{});out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{ac=null}}
 function tone(n,at,d,v,type='square',to){const o=ac.createOscillator(),a=ac.createGain(),f=440*2**((n-69)/12);o.type=type;o.frequency.setValueAtTime(f,at);if(to)o.frequency.exponentialRampToValueAtTime(to,at+d);
   a.gain.setValueAtTime(v,at);a.gain.exponentialRampToValueAtTime(.0008,at+d);o.connect(a).connect(out);o.start(at);o.stop(at+d)}
@@ -126,6 +132,28 @@ function music(){if(!ac||!sound||mode!='play'||ac.state!='running')return;const 
   zero=zero==null||Math.abs(off-zero)>.06?off:zero+(off-zero)*.01;
   while(zero+next*d<ac.currentTime+.12){const at=zero+next*d;if(at>ac.currentTime-.03)note(next,Math.max(ac.currentTime,at));next++}}
 const sfx=f=>{if(ac&&sound)f(ac.currentTime)};
+// ---------- title music: We Wish You a Merry Christmas as a music box waltz ----------
+// six eighth notes to the bar, "-" holds, one chord per beat, same letters as the levels (g is the G below middle C's octave, H the high G)
+const TITLE={verse:{tune:'C-CDCb a-a-a- D-DEDC b-g-g- E-EFED C-a-gg a-D-b- C---g-',harm:'CCC FFF DDD GGG EEE aaC ddG CCC'},
+  chorus:{tune:'C-C-C- b---b- C-b-a- g---D- E-D-C- G-g-gg a-D-b- C---g-',harm:'CCC GGG aeD GGG CGa CCC ddG CCC'}};
+const WALTZ=[['verse',0],['verse',1],['chorus',1],['verse',2]].flatMap(([k,full])=>{const T=TITLE[k].tune.split(' '),H=TITLE[k].harm.split(' ');return T.map((b,i)=>({b,h:H[i],full,i}))});
+let tBus=null,tNext=0,tZero=0;const TE=60/116/2; // one eighth note
+function titleStop(){if(!tBus)return;const b=tBus;tBus=null;try{const n=b.context.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.linearRampToValueAtTime(0,n+.12);setTimeout(()=>b.disconnect(),250)}catch{}}
+function titleMusic(){if(!ac||!sound||splash||mode!='menu'||!$('sync').hidden||ac.state!='running')return titleStop();
+  if(!tBus||tBus.context!=ac){tBus=ac.createGain();tBus.gain.value=.8;tBus.connect(ac.destination);tNext=-2;tZero=ac.currentTime+.75+2*TE}
+  const keep=out;out=tBus;
+  while(tZero+tNext*TE<ac.currentTime+.2){const at=tZero+tNext*TE,n=tNext++;if(at<ac.currentTime)continue; // after a stall, skip what is already past
+    const box=(m,v,d=1.5)=>{tone(m+12,at,d,v,'sine');tone(m+24,at,d*.45,v*.38,'sine');tone(m+31,at,.09,v*.16,'sine')};
+    if(n<0){if(n==-2)box(PIT.g,.1);continue} // the pickup
+    const w=WALTZ[Math.floor(n/6)%WALTZ.length],e=n%6,c=ROOT[w.h[e>>1]],m=PIT[w.b[e]];
+    if(m){box(m,e?.095:.115);
+      // a second voice below, on the beats: the nearest chord note at least a third under the tune
+      if(w.full&&e%2==0){let q=m-3;while(!c.slice(1).some(x=>(c[0]+x-q)%12==0))q--;tone(q+12,at,.9,.045,'sine')}}
+    if(e==0){tone(c[0]+(c[0]<40?12:0),at,TE*4.5,.13,'triangle')}
+    else if(e%2==0)c.slice(1).forEach((x,k)=>tone(c[0]+24+x-(c[0]+x>45?12:0),at+k*.012,TE*1.6,.03,'triangle'));
+    if(w.full==2&&!m)tone(c[0]+48+c[1+(e+w.i)%3],at,.5,.022,'sine'); // last time round, a little snow in the gaps
+    if(w.full&&e%2==0)hiss(at,.07,e?.028:.05,7000)}
+  out=keep}
 // ---------- game ----------
 let pre=0,mode='menu',s=reset(),px=0,py=0,hold=false,tapped=false,t=0,acc=0,wait=0,got=[],bits=[],prac=false,cp=null,shake=0,newBest=false,oldBest=0,marks=[],popT=0,tilt=0;
 const pct=()=>Math.max(0,Math.min(100,Math.floor(s.x/lev.w*100)));
@@ -170,6 +198,7 @@ $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play
    if(!hits.length){const q=Math.floor((ac.currentTime-t0-lag())/C),m=q<0?'Get ready':q<COUNT?COUNT-q:'Tap!';if($('tapHere').textContent!=m)$('tapHere').textContent=m;$('tapHere').classList.toggle('count',q>=0&&q<COUNT)}};
  const run=()=>{audio();if(!ac)return;clearInterval(timer);hits=[];next=0;t0=ac.currentTime+.9;on=true;timer=setInterval(tick,50);$('how').textContent='Four clicks count you in. Then tap on every click. Close your eyes if it helps.';$('tapHere').textContent='Get ready'};
  const close=()=>{on=false;clearInterval(timer);box.hidden=true;$('menu').hidden=false};
+ self.__stopSync=()=>{if(!box.hidden)close()};
  const hit=e=>{if(!on||!ac||ac.state!='running')return;const late=e?.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0,x=ac.currentTime-late-t0-known();if(x<(COUNT-.3)*C)return; // still counting in
   
    let d=((x%C)+C)%C;if(d>.42)d-=C;hits.push(d);const left=12-hits.length;$('tapHere').textContent=left>0?left+' to go':'Done';
@@ -177,9 +206,11 @@ $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)play
  $('syncBtn').onclick=()=>{$('menu').hidden=true;box.hidden=false;run()};$('syncOk').onclick=close;$('less').onclick=()=>set(delay-.01);$('more').onclick=()=>set(delay+.01);$('zero').onclick=()=>set(0);
  $('tapHere').onpointerdown=e=>{e.preventDefault();on?hit(e):run()};
  addEventListener('keydown',e=>{if(box.hidden)return;if(e.key=='Escape')return close();if(e.key==' '&&!e.repeat){e.preventDefault();on?hit(e):run()}});show();self.__sync=location.protocol=='file:'?()=>({t0,C,on,delay,now:ac?.currentTime,known:known()}):undefined}
+// after a trip to the background the old sound is gone, so any press brings the music back
+document.addEventListener('click',()=>{if(!splash&&!ac)audio()});
 $('quit').onclick=menu;$('school').onclick=()=>play(LEVELS[3]);
 $('prac').onclick=()=>{prac=!prac;$('prac').setAttribute('aria-pressed',prac);$('prac').textContent=prac?'Practice: on':'Practice: off'};
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Music: '+(sound?'on':'off')};
+$('snd').onclick=()=>{sound=!sound;session();$('snd').textContent='Music: '+(sound?'on':'off')};
 const press=()=>{if(mode=='dead'&&why){if(wait<3.6)return start();
   // a tap that came just after the crash: say how late it was
   const n=why.notes.filter(n=>n.tag=='missed').pop();if(n){const ms=Math.round((s.x/lev.speed+4-wait-n.t)*1000);if(ms<450){n.tag='+'+ms+' ms';$('msg').textContent=$('msg').textContent.replace('You missed a circle',ms+' ms too late (limit '+Math.round(GOOD*1000)+')')}}return}if(mode=='win'){if(wait>1)menu();return}hold=true;if(mode=='play'&&!pre){strum();tapped=true}};
@@ -188,7 +219,8 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const K=e=>[' ','ArrowUp','w','W'].includes(e.key);
 addEventListener('keydown',e=>{if(splash){if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key!='Tab'){e.preventDefault();enter()}return}if(e.key=='Escape'&&mode!='menu')return menu();if(mode=='menu'||!K(e))return;e.preventDefault();if(!e.repeat)press()});
 addEventListener('keyup',e=>{if(K(e))hold=false});addEventListener('blur',()=>hold=false);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!='menu')menu()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;self.__stopSync?.();dropAudio();if(mode!='menu')menu()});
+try{navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state=='interrupted')lostAudio()})}catch{}
 // ---------- why did he crash? Set WHY to false to turn the explanation off ----------
 const WHY=true;let log=[],why=null;
 // a steady lean in one direction is the sound or the screen, not the player
@@ -215,6 +247,7 @@ function step(){px=s.x;py=s.y;if(tapped)log.push(s.x/lev.speed);const dead=step1
   else if(prac){const n=Math.floor(s.x/lev.ppb/8);if(n>(cp?.n||0)&&safe)cp={n,s:{...s},got:[...got],marks:[...marks],prev:cp,f:0}}
   if(s.x>=lev.w)win()}
 function update(dt){t+=dt;if(mode=='hold')return;shake-=dt;popT-=dt;if(popT<0&&$('pop').textContent)$('pop').textContent='';
+  titleMusic();
   if(mode=='play'&&pre>0){if(!ac||ac.state=='running'||(waited+=dt)>1)pre=Math.max(0,pre-dt);music()}
   else if(mode=='play'){waited=0;acc+=dt;while(acc>=STEP&&mode=='play'){acc-=STEP;step()}music();
     if(Math.random()<dt*46)bits.push({x:s.x-46+Math.random()*10,y:s.y+Math.random()*22-4,vx:-30,vy:-10+Math.random()*30,l:.35+Math.random()*.45,c:GLIT[Math.random()*5|0],z:2})}
