@@ -16,7 +16,7 @@ Santa stays on the lines.
 
 A ring closes around every tap. Timing is graded: Perfect within 42 ms, Good within 85 ms. A Good tap can never crash him; Early, Late and missed taps can.
 
-Each level has its own look (`src/themes.js`): snowy village, great hall, Arctic, gingerbread land.
+Each level has its own look (`src/themes.js`, `src/worlds.js`, `src/hall.js`): toy workshop, castle, rooftops, snowy village, great hall, Arctic, gingerbread land.
 
 Sync in the menu measures the delay of the speaker or headphones: after a four-click count-in, tap along, and the band moves to match.
 
@@ -48,7 +48,7 @@ Pushing to `main` checks, builds and deploys to GitHub Pages through Actions.
 
 ## Writing levels
 
-The three levels are composed in `tools/compose.py` as bars of rhythm (`x.x.x...` is quarter, quarter, half). Run it to write the charts into the engine.
+The six levels, from easy to brutal, are composed in `tools/compose.py` as bars of rhythm (`x.x.x...` is quarter, quarter, half). Run it to write the charts into the engine.
 
 A chart has one letter per half beat at 150 BPM, so 8 letters make a bar. The legend is at the top of `src/engine.js`. A perfect player flies the chart when the page loads and the obstacles are placed around that flight, so a level is always on the beat.
 

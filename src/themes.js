@@ -8,8 +8,26 @@ const sprite=(w,h,f)=>{const[c,x]=mk(w,h);f(x);return c};
 const swag=(x,y,n,d,bow)=>{const w=L/n;for(let i=0;i<L;i+=2){const u=(i%w)/w,q=y+Math.round(4*d*u*(1-u));R(x,'#174a35',i,q,3,9);R(x,'#2c7550',i,q+(i%8<4?1:4),2,3);if(i%20==0)R(x,LIT[(i/20)%5],i,q+7,3,4)}
   for(let i=0;i<n;i++){W3(x,bow,i*w-8,y-3,16,8);W3(x,'#6e1426',i*w-2,y-3,4,9);W3(x,bow,i*w-6,y+5,4,12);W3(x,bow,i*w+2,y+5,4,12)}};
 const once=f=>{let v;return()=>v??=(seed=99,f())};
+const tiled=im=>(gy,cam)=>{const w=im.width,h=im.height;for(let a=-Math.floor((cam%w+w)%w);a<W;a+=w){g.drawImage(im,a,gy);for(let y=gy+h;y<H;y+=h-12)g.drawImage(im,0,12,w,h-12,a,y,w,h-12)}R(g,D,-5,gy,W+10,1)};
 const LOOK={
 first:()=>({layers:RAW,ground:['#dfe9f8','#fff','#b9cbe6'],blocks:GIFT,tops:TREES,balls:ORB,post:['#d8232f','#fff'],vine:['#1f7a45','#4fc47a','#ffe07a'],stars:true,flake:'#fff',names:{}}),
+// Jolly Old Saint Nicholas: Santa's workshop
+workshop:once(()=>{const out=hallOut(),wall=shopWall(),room=shopRoom(),deck=shopFloor(),warm=glowPool(130,[255,140,60],.3),lamp=glowPool(60,[255,190,110],.26);
+  return{layers:[{f:.03,i:out,snow:true},{f:.12,i:wall},{f:.3,i:room,fx:(a,y)=>{g.globalCompositeOperation='lighter';g.globalAlpha=.85+(calm?0:Math.sin(t*11)*.06+Math.sin(t*17)*.05);g.drawImage(warm,a+330-130,y+360-30-130);g.globalAlpha=1;g.drawImage(lamp,a+1063-60,y+360-80-60);g.globalCompositeOperation='source-over'}}],
+    blocks:[0,1,2,3,4].map(toyBlock),tops:[0,1,2].map(toyTop),balls:[0,1,2,3,4].map(toyBall),stars:false,flake:'#ffe0a8',dust:true,
+    floor:tiled(deck),wall:woodTile(),rim:sprite(64,13,x=>{R(x,D,0,0,64,13);R(x,'#8a5a34',0,2,64,9);for(let i=0;i<64;i+=8){R(x,'#c78a52',i+1,2,5,9);R(x,'#e8b478',i+1,2,5,1)}R(x,'#dfe6f1',0,3,64,2);R(x,'#93a2bd',0,5,64,1);R(x,'#dfe6f1',0,8,64,1)}), // edged with toy train rails
+    post:['#e23b46','#ffd34d'],vine:['#b3263a','#ff7a6e','#ffe07a'],names:{'the presents':'the toy blocks','a ball':'a ball','the cave wall':'the wall of blocks','the garland':'the garland'}}}),
+// Good King Wenceslas: the castle, and snow all round about
+castle:once(()=>{const far=castleFar(),mid=castleMid(),near=castleNear(),fire=glowPool(34,[255,150,70],.34);
+  return{layers:[{f:.06,i:far},{f:.22,i:mid,fx:(a,y)=>{g.globalCompositeOperation='lighter';for(const[x,w]of[[60,330],[720,300]])for(let k=64;k<w-60;k+=66){g.globalAlpha=.8+(calm?0:Math.sin(t*12+k)*.12);g.drawImage(fire,a+x+k+42-34,y+190-76-34)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}},{f:.5,i:near}],
+    blocks:[0,1,2,3,4].map(castleBlock),tops:[0,1,2].map(castleTop),balls:[0,1,2,3,4].map(castleBall),stars:true,flake:'#fff',ground:['#dbe8f6','#fff','#a9c0dc'],
+    wall:stoneTile(),rim:sprite(64,13,x=>{R(x,D,0,0,64,13);for(let i=0;i<64;i+=16){R(x,'#dfe9f7',i+1,2,14,9);R(x,'#fff',i+1,2,14,3);R(x,'#93a6c6',i+1,9,14,2)}}),
+    post:['#dfe9f7','#8c97b6'],vine:['#2f62c4','#86aaff','#ffe07a'],names:{'the presents':'the castle wall','a ball':'a royal orb','the cave wall':'the dungeon wall','the garland':'the garland'}}}),
+// Up on the Housetop: over the roofs of a small town
+roofs:once(()=>{const far=townFar(),mid=townMid(),deck=roofFloor();
+  return{layers:[{f:.06,i:far},{f:.24,i:mid}],blocks:[0,1,2,3,4].map(roofBlock),tops:[0,1,2].map(roofTop),balls:[0,1,2,3,4].map(lantern),stars:true,flake:'#fff',floor:tiled(deck),
+    wall:shingleTile(),rim:sprite(64,13,x=>{R(x,D,0,0,64,13);R(x,'#f4faff',0,2,64,9);for(let i=0;i<64;i++){const q=Math.round(3+1.6*Math.sin(i/64*TAU*4)+Math.sin(i/64*TAU*9));R(x,'#a9c0e4',i,11-q,1,q)}R(x,'#fff',0,2,64,2)}),
+    post:['#f4faff','#c4533e'],vine:['#1f7a45','#4fc47a','#ffe07a'],names:{'the presents':'a chimney','a ball':'a lantern','the cave wall':'the roof','the garland':'the garland'}}}),
 // Deck the Halls: inside the great hall, and the caves are chimneys
 chimney:once(()=>{
   const out=hallOut(),wall=hallWall(),room=hallRoom(),fires=FIRES(),deck=hallFloor(),warm=glowPool(150,[255,140,60],.34),lamp=glowPool(60,[255,190,110],.26);

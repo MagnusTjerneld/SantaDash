@@ -3,9 +3,11 @@
 - Musicians should enjoy it. Every tap lands on a beat, or on the "and" right after a tap on the beat (whole, half, quarter, paired eighth notes). No dotted gaps, no lone off-beats. Sections start on beat 1 and follow the song's four-bar phrases. `node tests/music.js` guards this.
 - Every solo note must be right with the tune: a chord note, never a semitone from the tune note under it. `node tests/music.js` guards this too.
 - A run with only Good or Perfect taps must never crash. After such a tap he eases back onto the ideal flight (`catchTap` in `src/engine.js`). `node tests/fair.js` guards this.
-- Each level has its own carol: Jingle Bells, Deck the Halls, God Rest Ye Merry Gentlemen. Flight School uses Jingle Bells.
+- Six levels in order: Toy Workshop (easy), Castle Gate and Rooftop Run (medium), First Flight, Present Rush, Northern Lights (hard). The first three came from feedback that the old three were too hard. They have fewer and slower taps, wider spacing (`wide`) and a more forgiving Good (`good`, 120 and 92 ms instead of 85).
+- Never change the ids or charts of the old levels to make room for new ones: people have records. Add new charts last in `tools/compose.py`, since caves are picked in order.
+- Each level has its own carol: Jolly Old Saint Nicholas, Good King Wenceslas, Up on the Housetop, Jingle Bells, Deck the Halls, God Rest Ye Merry Gentlemen. Public domain only. Flight School uses Jingle Bells.
 - Levels start with a two-bar count-in (one, two, | one, two, three, four). No beat may be lost to speaker delay, and the band is timed on the audio clock.
-- In Deck the Halls and God Rest Ye the solo is a second voice in thirds and sixths above the tune (`duet` in `src/game.js`). Jingle Bells keeps its arpeggio.
+- In every song but Jingle Bells the solo is a second voice in thirds and sixths above the tune (`duet` in `src/game.js`). Jingle Bells keeps its arpeggio.
 - Write level charts in `tools/compose.py`, not by hand in the engine.
 - Always horizontal and full screen. No upright mode.
 - Santa always flies; he must never look like he is running along the ground.
@@ -14,7 +16,7 @@
 - He never changes direction by himself: every cave starts with a tap in the wreath.
 - Every tap has a ring, and every tap plays the solo. Do not change the harmony without being asked.
 - All graphics are Christmas themed. In the village, bright green trees are dangerous, blue ones are background.
-- Each level has its own look in `src/themes.js`: snowy village, great hall with chimneys, the Arctic, gingerbread land. Paint only, never hitboxes. Backgrounds stay muted, and nothing in them may look like an obstacle (no round things at flying height).
+- Each level has its own look in `src/themes.js`: toy workshop, castle, rooftops (all three in `src/worlds.js`), snowy village, great hall with chimneys, the Arctic, gingerbread land. Paint only, never hitboxes. Backgrounds stay muted, and nothing in them may look like an obstacle (no round things at flying height).
 - Installable and fully offline (`static/sw.js`). Never load anything from another site. `python3 tests/offline.py` guards this.
 - Level 2's room is painted in `src/hall.js`: material plus brightness, light sources added, then dithered to six-colour ramps. That is the quality bar for backgrounds. Flat shapes were rejected as quick and dirty.
 - iPhone sound: `audioSession` is set to playback (silent switch), and the AudioContext is thrown away when the page is hidden or interrupted and made anew by the next button press. Do not go back to resuming the old one.
@@ -25,7 +27,7 @@
 - Link preview: `static/share.png` (1200x630) is a photo of the start screen, made by `tools/share.py`. Make a new one if the logo or Santa changes. The address is case-sensitive: /SantaDash/.
 - Sync opens by itself at the first start until it is done or skipped (`santadash-sync`). It must be foolproof: one instruction and one button at a time, nothing red while he should wait, taps count anywhere on the screen, one tap too many presses nothing. `python3 tests/sync.py` guards this.
 - The font joins f and l into a shape that reads as A: avoid words like fly in the interface.
-- Levels unlock in order: finish one (not in Practice) to open the next. Flight School and First Flight are always open.
+- Levels unlock in order: only the first is open to begin with, finish one (not in Practice) to open the next, and a level somebody already has a save in stays open. Flight School is always open. `python3 tests/unlock.py` guards this and that the menu fits small phones.
 - Keep the tutorial subtle: show, then let the player repeat.
 - Records live in localStorage under `santadash2`. Changing a level makes old records meaningless: give it a new id.
 - Never use em dashes or en dashes in text.
